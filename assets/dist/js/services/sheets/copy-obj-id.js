@@ -31,8 +31,8 @@
   // lo racchiude).
   if (btnContinue) {
     btnContinue.addEventListener('click', function () {
-      if (!btnContinue.disabled) {
-        window.location.href = 'https://www.comune.montelupo-fiorentino.fi.it/home/segnalazione-disservizio/';
+      if (!btnContinue.disabled && btnContinue.dataset.url) {
+        window.location.href = btnContinue.dataset.url; // da config.php: url_segnalazioni
       }
     });
   }

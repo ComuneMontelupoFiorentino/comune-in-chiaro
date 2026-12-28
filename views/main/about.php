@@ -87,7 +87,7 @@
                       <h2>Dati aperti</h2>
                       <p>
                           Tutti i dataset utilizzati sono pubblici sotto licenza CC-BY 4.0 e liberamente fruibili, scaricabili e riutilizzabili dal portale
-                          <a class="read-more" rel="noreferrer" href="https://dati.toscana.it/organization/comune-di-montelupo-fiorentino" target="_blank">Opendata<svg class="icon icon-sm icon-primary ms-1 mb-1" role="img" aria-label="(apre in una nuova finestra)" focusable="false"><use href="assets/dist/svg/sprites.svg#it-external-link"></use></svg></a>.
+                          <a class="read-more" rel="noreferrer" href="<?= htmlspecialchars(URL_OPENDATA ?: 'https://www.dati.gov.it/') ?>" target="_blank">Opendata<svg class="icon icon-sm icon-primary ms-1 mb-1" role="img" aria-label="(apre in una nuova finestra)" focusable="false"><use href="assets/dist/svg/sprites.svg#it-external-link"></use></svg></a>.
                       </p>
                       <p>
                           Tutti i dataset sono descritti da metadati conformi al profilo nazionale DCAT-AP_IT e consultabili tramite apposite
@@ -106,7 +106,7 @@
                           <li><a class="read-more" rel="noreferrer" href="https://wave.webaim.org/" target="_blank">WAVE<svg class="icon icon-sm icon-primary ms-1 mb-1" role="img" aria-label="(apre in una nuova finestra)" focusable="false"><use href="assets/dist/svg/sprites.svg#it-external-link"></use></svg></a></li>
                           <li><a class="read-more" rel="noreferrer" href="https://developer.chrome.com/docs/lighthouse/overview?hl=it" target="_blank">Lighthouse<svg class="icon icon-sm icon-primary ms-1 mb-1" role="img" aria-label="(apre in una nuova finestra)" focusable="false"><use href="assets/dist/svg/sprites.svg#it-external-link"></use></svg></a></li>
                       </ul>
-                      <p>e attraverso test manuali riguardanti lo scorrimento della pagina, la gestione del focus da tastiera sui campi di testo e sui collegamenti, e la prova di lettura assistita tramite il browser Google Chrome.</p>
+                      <p>e tramite test manuali riguardanti lo scorrimento della pagina, la gestione del focus da tastiera sui campi di testo e sui collegamenti, e la prova di lettura assistita tramite il browser Google Chrome.</p>
                   </div>
               </div>
 

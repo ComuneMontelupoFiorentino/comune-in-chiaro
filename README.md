@@ -3,7 +3,7 @@
 > Piattaforma per la valorizzazione dei dati aperti comunali.
 > Consente di creare interfacce semplici e accessibili per consultare e visualizzare gli Open Data.
 > 
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENCE)
 
 ## Struttura del repository
 
@@ -12,8 +12,14 @@ api/               relay PHP verso CKAN (opendata_relay.php)
 assets/data/       services.json e altri dati statici
 assets/dist/       bundle JS/CSS compilato (service-renderer.js, ecc.)
 config/            config.php (base_url, CSP, ente, ecc.)
-views/             partial PHP (header, footer, error page, testata servizio)
+data/              statistiche di accesso generate dal server (non versionate)
+views/             partial PHP (header, footer, error page, testate servizio e scheda)
 ```
+
+> Il repository contiene la piattaforma con **valori di esempio**: le pagine dei
+> singoli servizi, i dataset e i riferimenti reali dell'ente non sono inclusi.
+> Le pagine vanno aggiunte in `views/services/services/` e `views/services/sheets/`,
+> con il nome uguale all'`id` del servizio (es. `test.php`).
 
 ## Prerequisiti
 
@@ -27,13 +33,31 @@ views/             partial PHP (header, footer, error page, testata servizio)
 
 ```php
 return [
+    // obbligatori: se ne manca uno il servizio risponde 500
     'base_url'              => '/comune-in-chiaro/',
     'name_service'          => 'NOME SERVIZIO',
+    'name_service_sh'       => 'NOME SERVIZIO (breve)',
+    'desc_service'          => 'Descrizione del servizio',
+    'version_service'       => '1.2.0 (beta)',
+    'ente'                  => 'Nome Ente',
     'embed_parent_origin'   => 'https://www.esempio-ente.it/', // per frame-ancestors
     'csp_img_src_extra'     => 'https://www.esempio-ente.it/',
-    'csp_connect_src_extra' => 'https://dati.toscana.it',      // host chiamati direttamente dal browser
+
+    // facoltativi
+    'csp_connect_src_extra' => 'https://dati.esempio-ente.it', // host chiamati direttamente dal browser
+    'site'                  => '',  // URL pubblico assoluto; vuoto = base_url
+    'site_pa'               => 'https://www.esempio-ente.it/',
 ];
 ```
+
+Sono facoltativi anche i contatti e i link dell'ente (`indirizzo`, `cf_piva`, `pec`,
+`ufficio`, `ufficio_url`, `url_privacy`, `url_accessibilita`,
+`url_accessibilita_segnala`, `url_segnalazioni`, `url_opendata`,
+`url_segnalazioni_dataset`): se un valore è vuoto, l'elemento non viene mostrato
+(per `url_opendata` il link porta a dati.gov.it).
+
+Se `site` è valorizzato, il servizio va aperto da quello stesso host: la CSP
+ammette solo risorse della stessa origine.
 
 Se un dataset viene chiamato **direttamente** (senza relay) e supporta CORS,
 il suo host va comunque aggiunto a `csp_connect_src_extra`, altrimenti la CSP
@@ -46,8 +70,8 @@ Array di **servizi**. Campi principali di ogni servizio:
 | Campo | Note | Obbligatorio |
 |---|---|---|
 | `id` | slug, `a-z 0-9 _ -` | ✅ |
-| `title`| mostrato sempre in testata, anche per `type: "sheet"` (nessun titolo dinamico, vedi sotto) | ✅ |
-| `type` | valore libero, **non interpretato** da `ServiceHead` in questo repo |  |
+| `title`| mostrato in testata; per `type: "sheet"` può arrivare dai dati (`titleDataset`, vedi sotto) | ✅ |
+| `type` | `service` oppure `sheet` (scheda di un singolo oggetto, non mostrata in home) | ✅ |
 | `desc` | sottotitolo, testo semplice | |
 | `alert` | array `{typeAlert, text}` — **solo `alert[0]` viene mostrato** | |
 | `descriptiion` | *(sic, refuso storico mantenuto nel codice)* array di blocchi `{tag: testo}` per il modale info. Tag ammessi: `p, b, i, strong, em, h3, h4, span, ul, li, br` | |
@@ -90,8 +114,8 @@ Esempio reale (da `assets/data/services.json`):
 
 ```json
 "fetch": [
-  "https://dati.toscana.it/dataset/.../download/file.json",
-  "api/opendata_relay.php?u=https%3A%2F%2Fdati.toscana.it%2Fdataset%2F...%2Fdownload%2Ffile.json"
+  "https://dati.esempio-ente.it/dataset/.../download/file.json",
+  "api/opendata_relay.php?u=https%3A%2F%2Fdati.esempio-ente.it%2Fdataset%2F...%2Fdownload%2Ffile.json"
 ]
 ```
 
@@ -99,6 +123,34 @@ Ogni endpoint viene ritentato (default 3 volte, backoff esponenziale), tranne
 quando l'errore assomiglia a un blocco CORS/CSP: in quel caso si passa
 **subito** all'endpoint successivo, senza retry. **Non c'è riscrittura
 automatica dell'URL**: se serve il relay va scritto esplicitamente in `fetch`.
+
+## Schede (`type: "sheet"`)
+
+Si aprono con `?sheet=<id>&obj_id=<codice>` e mostrano i dati di un solo oggetto.
+
+| Campo del servizio | Note |
+|---|---|
+| `titleDataset`, `titleField` | alias e campo da cui leggere il titolo |
+| `category` | `{alias, field}`: categoria mostrata sopra il titolo |
+| `lastUpdate` | `{alias, field}` oppure `{alias, recordsPath, dateField}`: "Ultimo aggiornamento" (vale anche per `service`) |
+
+| Campo del dataset | Note |
+|---|---|
+| `is_infoGroup` | `true` = mostrato come riquadro nella scheda |
+| `infoGroupPosition` | ordine dei riquadri |
+| `fields` | facoltativo, `[{field, label}]`: colonne da mostrare |
+
+**Ogni dataset della scheda, GeoJSON compresi, deve avere il filtro su `obj_id`**:
+senza filtro il riquadro mostra il primo record del dataset, non quello richiesto.
+
+```json
+"filters": [{ "field": "id", "operator": "=", "source": "query", "parameter": "obj_id" }]
+```
+
+Nei GeoJSON il campo va indicato con il prefisso `properties.` (es. `"properties.id"`).
+
+L'immagine di testata è `assets/dist/img/sheet/hero/<id>.(jpg|png|svg|webp|gif)`;
+se manca si usa `default.svg`.
 
 ## Usare `OpenData` in una pagina
 
@@ -119,13 +171,13 @@ OpenData.onError((err, ctx) => { ... });  // logica aggiuntiva oltre all'alert a
 
 Se il div `#service-head` in pagina espone `data-url`, quell'URL viene usato
 per `services.json`. In assenza di configurazione, `OpenData` usa un
-fallback (`assets/data/services.json?v=9`) e stampa un warning in console —
+fallback (`assets/data/services.json`) e stampa un warning in console —
 in produzione conviene impostare sempre `data-url` esplicitamente.
 
 Filtri con `"source": "query"` (es. su `?obj_id=15`) si applicano da soli
 aprendo la pagina con quel parametro in URL: nessuna logica di filtraggio da
-scrivere lato pagina. **Non esiste però un titolo dinamico automatico** per
-pagine di dettaglio: se serve, va scritto a mano dopo aver letto i dati.
+scrivere lato pagina. Per le pagine di dettaglio
+vedi "Schede" qui sotto.
 
 Più servizi nella stessa pagina condividono lo stesso Registry: alias uguali
 tra servizi diversi si sovrascrivono a vicenda — usa alias namespaced
@@ -138,7 +190,10 @@ restituiscono `Access-Control-Allow-Origin`.
 
 - Solo `GET` (altrimenti `405`).
 - Allowlist anti-SSRF: solo gli host in `ALLOWED_HOSTS` sono inoltrabili (nel
-  repo, solo `dati.toscana.it`); host diverso → `403`.
+  repo la lista è vuota: va compilata con il proprio portale); host diverso → `403`.
+  Anche ogni redirect viene ricontrollato.
+- Risposta massima 100 MB (`MAX_RESPONSE_BYTES`); i `Content-Type` non previsti
+  vengono restituiti come `application/octet-stream`.
 - Parametro `u`: URL reale urlencodato. Va costruito a mano, non c'è un tool
   in questo repo che lo generi.
 - Nessuna cache lato server (ogni richiesta è live); la cache in memoria
@@ -146,12 +201,14 @@ restituiscono `Access-Control-Allow-Origin`.
 - Timeout: 8s connessione, 15s totali, max 5 redirect.
 - Errori in JSON: `{ "error", "status", "detail" }`.
 
-> Nota: il file si trova in questo repo sotto `api/opendata_relay.php`, ma il
-> commento interno al file suggerisce il percorso `assets/api/opendata_relay.php`
-> in `services.json`, e lo descrive come "unico endpoint" — mentre
-> l'intestazione del bundle JS descrive invece un pattern "diretto poi relay
-> in array". Verifica quale percorso è realmente raggiungibile nel tuo deploy
-> prima di scrivere `fetch`.
+Il percorso da usare in `fetch` è `api/opendata_relay.php?u=...`.
+
+## Statistiche di accesso
+
+`index.php` registra ogni richiesta in `data/stats.jsonl` (data, pagina, esito,
+codice HTTP; nessun dato personale). La cartella deve essere scrivibile dal
+server web e non raggiungibile via HTTP: su Apache ci pensa `data/.htaccess`,
+su altri server va bloccata nella configurazione.
 
 ## API di `OpenData`
 

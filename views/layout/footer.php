@@ -1,6 +1,6 @@
 
     <a href="#" aria-label="Torna su" data-bs-toggle="backtotop" title="Torna su" class="back-to-top" id="example">
-        <svg class="icon icon-light"><use href="assets/dist/svg/sprites.svg#it-arrow-up"></use></svg>
+        <svg class="icon icon-light" aria-hidden="true" focusable="false"><use href="assets/dist/svg/sprites.svg#it-arrow-up"></use></svg>
     </a>
 
     <!-- Footer -->
@@ -11,13 +11,13 @@
                 <div class="row clearfix">
                 <div class="col-sm-12">
                     <div class="it-brand-wrapper">
-                    <a title="<?= NAME_SERVICE ?>" href="https://www.comune.montelupo-fiorentino.fi.it/comune-in-chiaro/">
-                        <svg width="82" height="82" class="icon" aria-hidden="true">       
-                            <image xlink:href="<?= BASE_URL ?>assets/dist/logo.png" title="logo" width="50" height="50"></image>    
+                    <a title="<?= NAME_SERVICE ?>" href="<?= SITE ?>">
+                        <svg width="82" height="82" class="icon" aria-hidden="true" focusable="false">       
+                            <image xlink:href="<?= BASE_URL ?>assets/dist/logo.png" width="50" height="50"></image>    
                         </svg>
                         <div class="it-brand-text">
                         <h2 class="no_toc"><?= NAME_SERVICE ?></h2>
-                        <p class="h3 no_toc d-none d-md-block"><?= DESC_SERVICE ?></p>
+                        <h3 class="no_toc d-none d-md-block"><?= DESC_SERVICE ?></h3>
                         </div>
                     </a>
                     </div>
@@ -28,33 +28,46 @@
                 <div class="row">
                 <div class="col-lg-8 col-md-8 pb-2">
                     <h3 class="no_toc">Contatti</h3>
-                    <p>
-                    Viale Cento Fiori, 34 – 50056 Montelupo Fiorentino (FI) 
-                    </p>
-                    <p>Codice fiscale / P. IVA:00614510485</p>
-                    <p>PEC: comune.montelupo-fiorentino@postacert.toscana.it</p>
+                    <?php if (CONTATTI['indirizzo'] !== '') { ?>
+                    <p><?= htmlspecialchars(CONTATTI['indirizzo']) ?></p>
+                    <?php } ?>
+                    <?php if (CONTATTI['cf_piva'] !== '') { ?>
+                    <p>Codice fiscale / P. IVA: <?= htmlspecialchars(CONTATTI['cf_piva']) ?></p>
+                    <?php } ?>
+                    <?php if (CONTATTI['pec'] !== '') { ?>
+                    <p>PEC: <?= htmlspecialchars(CONTATTI['pec']) ?></p>
+                    <?php } ?>
+                    <?php if (CONTATTI['ufficio'] !== '' && CONTATTI['ufficio_url'] !== '') { ?>
                     <div class="link-list-wrapper">
                     <ul class="footer-list link-list clearfix">
                         <li>
-                        <a class="list-item" href="https://www.comune.montelupo-fiorentino.fi.it/amministrazione/unita_organizzativa/supporto-alla-transizione-digitale-e-sistema-informativo-territoriale/" title="Vai alla pagina: URP - Ufficio Relazioni con il Pubblico">
-                            Ufficio Supporto alla Transizione Digitale</a>
+                        <a class="list-item" href="<?= htmlspecialchars(CONTATTI['ufficio_url']) ?>" title="Vai alla pagina: <?= htmlspecialchars(CONTATTI['ufficio']) ?>">
+                            <?= htmlspecialchars(CONTATTI['ufficio']) ?></a>
                         </li>
                     </ul>
                     </div>
+                    <?php } ?>
                 </div>
                 <div class="col-lg-4 col-md-4 pb-2">
                     <div class="pb-2">
                     <h3 class="no_toc">Progetto</h3>
                     <ul class="footer-list link-list clearfix">
                         <li>
-                            <a class="p-2 text-white" href="<?= BASE_URL ?>?main=about" title="About" target="_blank">About</a>
+                            <a class="p-2 text-white" href="<?= BASE_URL ?>?main=about" title="Cos'è" target="_blank">About</a>
                         </li>
                         <li>
-                            <a class="p-2 text-white" href="https://github.com/ComuneMontelupoFiorentino/comune-in-chiaro" title="GitHub" target="_blank">GitHub</a>
+                            <a class="p-2 text-white" href="https://github.com/ComuneMontelupoFiorentino/comune-in-chiaro" title="Repository GitHub" target="_blank">GitHub</a>
                         </li>
+                        <?php if (URL_ACCESSIBILITA !== '') { ?>
                         <li>
-                            <a class="p-2 text-white" href="https://form.agid.gov.it/view/eb222cc0-b937-11ef-92a6-495355065ba9" title="Dichiarazione accessibilità" target="_blank">Accessibilità</a>
+                            <a class="p-2 text-white" href="<?= htmlspecialchars(URL_ACCESSIBILITA) ?>" title="Dichiarazione accessibilità" target="_blank">Dichiarazione di Accessibilità</a>
                         </li>
+                        <?php } ?>
+                        <?php if (URL_ACCESSIBILITA_SEGNALA !== '') { ?>
+                        <li>
+                            <a class="p-2 text-white" href="<?= htmlspecialchars(URL_ACCESSIBILITA_SEGNALA) ?>" title="Segnalazione accessibilità" target="_blank">Segnalazione problemi accessibilità</a>
+                        </li>
+                        <?php } ?>
                     </ul>
                     </div>
                 </div>
@@ -65,10 +78,12 @@
         <div class="it-footer-small-prints clearfix">
             <div class="container">
             <ul class="it-footer-small-prints-list list-inline mb-0 d-flex flex-column flex-md-row">
-                <li class="list-inline-item"><a href="https://www.comune.montelupo-fiorentino.fi.it/" title="<?= ENTE ?>" target="_blank">© 2026 <?= ENTE ?></a></li>
-                <li class="list-inline-item"><a href="https://creativecommons.org/licenses/by/4.0/deed.it" title="Contenuti CC-BY 4.0" target="_blank">Contenuti CC-BY 4.0</a></li>
-                <li class="list-inline-item"><a href="https://interoperable-europe.ec.europa.eu/licence/gnu-affero-general-public-license-v30" title="Codice AGPL-3.0" target="_blank">Codice AGPL-3.0</a></li>
-                <li class="list-inline-item"><a href="https://www.comune.montelupo-fiorentino.fi.it/privacy-policy/" title="Privacy Policy" target="_blank">Privacy Policy</a></li>
+                <li class="list-inline-item"><a href="<?= htmlspecialchars(SITE_PA) ?>" title="<?= ENTE ?>" target="_blank">© 2026 <?= ENTE ?></a></li>
+                <li class="list-inline-item"><a href="https://creativecommons.org/licenses/by/4.0/deed.it" title="CC-BY 4.0" target="_blank">Contenuti CC-BY 4.0</a></li>
+                <li class="list-inline-item"><a href="https://interoperable-europe.ec.europa.eu/licence/gnu-affero-general-public-license-v30" title="AGPL-3.0" target="_blank">Codice AGPL-3.0</a></li>
+                <?php if (URL_PRIVACY !== '') { ?>
+                <li class="list-inline-item"><a href="<?= htmlspecialchars(URL_PRIVACY) ?>" title="Privacy Policy GDPR" target="_blank">Privacy Policy</a></li>
+                <?php } ?>
             </ul>
             </div>
         </div>
@@ -81,17 +96,17 @@
     <script src="<?= BASE_URL ?>assets/dist/js/utilities.js" defer></script>
 
     <!-- Loader skeleton -->
-    <script src="<?= BASE_URL ?>assets/dist/js/loader/loader.js?v=8" defer></script>
+    <script src="<?= BASE_URL ?>assets/dist/js/loader/loader.js?v=10" defer></script>
 
-    <?php if ($main === 'home') { ?>
     <!-- JS per main -->
-    <script src="<?= BASE_URL ?>assets/dist/js/loader/renderers.js?v=28" defer></script>
+    <?php if ($main === 'home') { ?>
+    <script src="<?= BASE_URL ?>assets/dist/js/loader/renderers.js?v=34" defer></script>
     <?php   }   ?>
 
     <?php if ($isServiceValid || $isSheetValid) { ?>
     <!-- carico js se è un servizio -->
 
-    <script src="<?= BASE_URL ?>assets/dist/js/loader/service-renderer.js?v=27" defer></script>
+    <script src="<?= BASE_URL ?>assets/dist/js/loader/service-renderer.js?v=45" defer></script>
 
         <?php if ($isServiceValid) { ?>
 
@@ -101,7 +116,9 @@
 
         <?php   } else { ?>
 
-            <script src="<?= BASE_URL ?>assets/dist/js/services/sheets/copy-obj-id.js" defer></script> 
+            <script src="<?= BASE_URL ?>assets/dist/js/services/sheets/copy-obj-id.js?v=2" defer></script> 
+            <script src="<?= BASE_URL ?>assets/dist/js/services/sheets/info-group.js?v=10" defer></script>
+            <script src="<?= BASE_URL ?>assets/dist/js/services/sheets/rekla-obj.js?v=0" defer></script>  
 
         <?php } ?>
         
@@ -114,7 +131,7 @@
         if (file_exists($jsFile)) {
     ?>
     <!-- costum js per pagina -->
-    <script src="<?= BASE_URL ?>assets/dist/js/services/<?= htmlspecialchars($folder) ?>/<?= htmlspecialchars($folder) ?>-<?= htmlspecialchars($customJs) ?>.js?v=33"></script>
+    <script src="<?= BASE_URL ?>assets/dist/js/services/<?= htmlspecialchars($folder) ?>/<?= htmlspecialchars($folder) ?>-<?= htmlspecialchars($customJs) ?>.js?v=34"></script>
     <?php   }   ?>
 
 

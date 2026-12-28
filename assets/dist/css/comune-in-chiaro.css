@@ -1,10 +1,10 @@
 /* =====================================================================
-   FOGLIO DI STILE â€” VERSIONE OTTIMIZZATA
-   â€¢ Selettori .icon duplicati (x3) uniti in uno solo
-   â€¢ Dichiarazione duplicata in .btn-primary rimossa
-   â€¢ Colori ripetuti (#a61c20, white, #ffffff, #fff) sostituiti con le
+   FOGLIO DI STILE — VERSIONE OTTIMIZZATA
+   • Selettori .icon duplicati (x3) uniti in uno solo
+   • Dichiarazione duplicata in .btn-primary rimossa
+   • Colori ripetuti (#a61c20, white, #ffffff, #fff) sostituiti con le
      variabili gia' presenti in :root
-   â€¢ Comportamento visivo IDENTICO all'originale
+   • Comportamento visivo IDENTICO all'originale
    ===================================================================== */
 
 :root {
@@ -83,7 +83,7 @@ blockquote {
     color: #00445f !important;
 }
 
-/* ICONE â€” i tre blocchi .icon dell'originale sono qui unificati.
+/* ICONE — i tre blocchi .icon dell'originale sono qui unificati.
    La cascata produceva: inline-flex + 32x32 + overflow visible. */
 .icon {
     display: inline-flex;

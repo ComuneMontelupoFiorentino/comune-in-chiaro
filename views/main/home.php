@@ -1,10 +1,10 @@
 
 <!-- Sezione Hero con Ricerca -->
-<section class="py-4">
+<main class="py-4" id="main-content">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-12 col-lg-12" style="display:none;">
-                <div class="cmp-breadcrumbs " role="navigation">
+                <div class="cmp-breadcrumbs ">
                     <nav class="breadcrumb-container" aria-label="breadcrumb">
                         <ol class="breadcrumb p-0">
                             <li class="breadcrumb-item trail-begin">
@@ -48,4 +48,4 @@
             </div>
         </div>
     </div>
-</section>
+</main>

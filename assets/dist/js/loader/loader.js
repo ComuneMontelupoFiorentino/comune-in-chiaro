@@ -3,6 +3,7 @@
 
   // registry: nome -> funzione che disegna UNA card
   var renderers = {};
+  var filters = {};
 
   function Loader(el) {
     this.el = el;
@@ -68,6 +69,11 @@
 
   Loader.prototype.process = function (data) {
     var render = renderers[this.rendererName];
+    var filterFn = filters[this.rendererName];
+
+    if (this.mode !== 'single' && Array.isArray(data) && filterFn) {
+     data = data.filter(filterFn);                          // <-- AGGIUNTA
+    }
 
     // nessun renderer registrato: solo skeleton -> reveal del contenuto in pagina
     if (!render) {
@@ -137,8 +143,9 @@
   // --- API pubblica ---
 
   // registra come disegnare una card per un dato tipo di pagina
-  Loader.register = function (name, fn) {
+  Loader.register = function (name, fn, filterFn) {
     renderers[name] = fn;
+    filters[name] = filterFn || null;
   };
 
   Loader.escapeHtml = function (s) {

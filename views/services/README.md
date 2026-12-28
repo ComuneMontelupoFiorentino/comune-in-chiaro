@@ -1,4 +1,4 @@
 ## Aggiungi qui le pagine nelle sottodirectory
 
-- service/
+- services/
 - sheets/ 

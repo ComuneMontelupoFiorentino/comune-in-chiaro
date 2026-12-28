@@ -72,6 +72,35 @@ define('DESC_SERVICE', requireConfigValue($config, 'desc_service'));
 define('VERSION_SERVICE', requireConfigValue($config, 'version_service'));
 define('ENTE', requireConfigValue($config, 'ente'));
 
+/**
+ * Legge una chiave facoltativa dalla config: stringa vuota se assente.
+ * Le viste nascondono gli elementi il cui valore e' vuoto.
+ */
+function optionalConfigValue(array $config, string $key): string
+{
+    return isset($config[$key]) && is_string($config[$key]) ? $config[$key] : '';
+}
+
+// URL pubblico assoluto del servizio: se non indicato si usa BASE_URL,
+// cosi' l'installazione funziona su qualunque host.
+define('SITE', optionalConfigValue($config, 'site') ?: BASE_URL);
+define('SITE_PA', optionalConfigValue($config, 'site_pa') ?: BASE_URL);
+
+// Contatti e link istituzionali dell'ente (footer, about, segnalazioni).
+define('CONTATTI', [
+    'indirizzo'   => optionalConfigValue($config, 'indirizzo'),
+    'cf_piva'     => optionalConfigValue($config, 'cf_piva'),
+    'pec'         => optionalConfigValue($config, 'pec'),
+    'ufficio'     => optionalConfigValue($config, 'ufficio'),
+    'ufficio_url' => optionalConfigValue($config, 'ufficio_url'),
+]);
+define('URL_OPENDATA', optionalConfigValue($config, 'url_opendata'));
+define('URL_PRIVACY', optionalConfigValue($config, 'url_privacy'));
+define('URL_ACCESSIBILITA', optionalConfigValue($config, 'url_accessibilita'));
+define('URL_ACCESSIBILITA_SEGNALA', optionalConfigValue($config, 'url_accessibilita_segnala'));
+define('URL_SEGNALAZIONI', optionalConfigValue($config, 'url_segnalazioni'));
+define('URL_SEGNALAZIONI_DATASET', optionalConfigValue($config, 'url_segnalazioni_dataset'));
+
 // csp_connect_src_extra e' opzionale (potrebbe non servire connect-src
 // aggiuntivo): stringa vuota di default, senza fermare l'esecuzione.
 $cspImgSrcExtra = requireConfigValue($config, 'csp_img_src_extra');
@@ -146,6 +175,56 @@ function getServiceConfig(array $services, string $service): ?array
 
 /**
  *  =========================
+ * LOGGING STATISTICO (nessun dato personale)
+ * Registra timestamp + pagina/servizio richiesto + tipo (ok/error)
+ * + status HTTP, in formato JSON Lines (una riga = un record JSON),
+ * append-only. Il campo "type" permette di filtrare facilmente le
+ * richieste andate a buon fine da quelle finite in errore, senza
+ * dover fare parsing euristico del campo "page".
+ * Fail-safe: se il logging fallisce, non deve mai bloccare la
+ * risposta all'utente (per questo try/catch + solo error_log).
+ *  =========================
+ */
+function logPageRequest(string $page, string $type = 'ok', int $status = 200): void
+{
+    $logDir = ROOT . '/data';
+    $logFile = $logDir . '/stats.jsonl';
+
+    try {
+        if (!is_dir($logDir)) {
+            // 0750: leggibile/scrivibile solo dal webserver, non accessibile da web
+            mkdir($logDir, 0750, true);
+        }
+
+        $record = [
+            'ts'     => date('c'), // ISO 8601, es. 2026-07-31T10:15:00+02:00
+            'page'   => $page,
+            'type'   => $type,   // 'ok' | 'error'
+            'status' => $status, // codice HTTP associato
+        ];
+
+        $line = json_encode($record, JSON_UNESCAPED_SLASHES) . PHP_EOL;
+
+        $fp = fopen($logFile, 'a');
+        if ($fp === false) {
+            throw new RuntimeException('impossibile aprire stats.jsonl');
+        }
+
+        if (flock($fp, LOCK_EX)) {
+            fwrite($fp, $line);
+            fflush($fp);
+            flock($fp, LOCK_UN);
+        }
+
+        fclose($fp);
+    } catch (Throwable $e) {
+        // Non deve mai interrompere il routing: solo log dell'errore interno.
+        error_log('[STATS] logging fallito: ' . $e->getMessage());
+    }
+}
+
+/**
+ *  =========================
  * SOLO GET / HEAD
  *  =========================
  */
@@ -153,6 +232,7 @@ if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
     http_response_code(405);
     header('Allow: GET, HEAD');
     error_log('[SECURITY] metodo non ammesso: ' . ($_SERVER['REQUEST_METHOD'] ?? '?'));
+    logPageRequest('error:method_not_allowed', 'error', 405);
     // Policy nota solo ora: default deny, inviata una sola volta.
     sendSecurityPolicyHeaders($nonce);
     require ROOT . '/views/layout/header.php';
@@ -268,6 +348,7 @@ if ($sheet !== '' && !$isSheetValid) {
 if ($obj_id !== null && !$isSheetValid) {
     error_log(sprintf('[SECURITY] obj_id presente senza sheet valido [obj_id=%s] [sheet=%s]', substr($obj_id, 0, 100), substr($sheet, 0, 100)));
     http_response_code(400);
+    logPageRequest('error:bad_request_obj_id_without_sheet', 'error', 400);
     // Policy nota solo ora: default deny, inviata una sola volta.
     sendSecurityPolicyHeaders($nonce);
     require ROOT . '/views/layout/header.php';
@@ -283,6 +364,7 @@ if ($isSheetValid && $obj_id === null) {
         substr($sheet, 0, 100)
     ));
     http_response_code(400);
+    logPageRequest('error:bad_request_sheet_without_obj_id', 'error', 400);
     sendSecurityPolicyHeaders($nonce);
 
     require ROOT . '/views/layout/header.php';
@@ -391,7 +473,7 @@ $servicesVersion = is_file($servicesPath)
     ? date('YmdHis', filemtime($servicesPath))
     : date('YmdHis');
 
-$servicesUrl = BASE_URL . 'assets/data/services.json?v=' . $servicesVersion;
+$servicesUrl = SITE . 'assets/data/services.json?v=' . $servicesVersion;
 
 // Default deny: solo se questa risposta e' effettivamente imbeddabile
 // si allenta la policy.
@@ -433,11 +515,27 @@ if ($isServiceValid) {
 } elseif ($isSheetValid) {
     $serviceAllowed = $sheet;
     $folder = "sheets";
+
+    // gestisco caricamento img hero
+    $sheetName = strtolower($sheet);
+    $extensions = ['jpg', 'jpeg', 'png', 'svg', 'webp', 'gif'];
+
+    $sheetHeroimage = "assets/dist/img/sheet/hero/default.svg";
+
+    foreach ($extensions as $ext) {
+        $path = __DIR__ . "/assets/dist/img/sheet/hero/{$sheetName}.{$ext}";
+        if (file_exists($path)) {
+            $sheetHeroimage = "assets/dist/img/sheet/hero/{$sheetName}.{$ext}";
+            break;
+        }
+    }
 }
 
 $servicePage = ROOT . "/views/services/{$folder}/{$serviceAllowed}.php";
 
 if ($isServiceValid) {
+
+    logPageRequest('service:' . $service, 'ok', 200);
 
     require ROOT . '/views/layout/header.php';
     require ROOT . '/views/partials/header_service.php';
@@ -449,8 +547,10 @@ if ($isServiceValid) {
 } 
 if ($isSheetValid) {
 
+    logPageRequest('sheet:' . $sheet, 'ok', 200);
+
     require ROOT . '/views/layout/header.php';
-    require ROOT . '/views/partials/header_service.php';
+    require ROOT . '/views/partials/header_sheet.php';
     require $servicePage;
     require ROOT . '/views/partials/notice_dataset.php';
     require ROOT . '/views/partials/segnalazioni_obj.php';
@@ -465,6 +565,8 @@ if ($isSheetValid) {
  * =========================
  */
 if (in_array($main, $mainPages, true)) {
+
+    logPageRequest('main:' . $main, 'ok', 200);
 
     $file = ROOT . "/views/main/{$main}.php";
 
@@ -481,6 +583,7 @@ if (in_array($main, $mainPages, true)) {
  */
 http_response_code(404);
 error_log('[SECURITY] richiesta non valida (fallback 404)');
+logPageRequest('error:not_found', 'error', 404);
 
 require ROOT . '/views/layout/header.php';
 require ROOT . '/views/error/not_found.php';

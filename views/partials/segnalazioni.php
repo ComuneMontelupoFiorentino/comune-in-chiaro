@@ -1,3 +1,4 @@
+<?php if (URL_SEGNALAZIONI === '') { return; } // nessun servizio di segnalazione configurato ?>
 <!-- Segnalazione -->
 <section class="hero-search py-4">
     <div class="container">
@@ -8,8 +9,8 @@
                         <h2 class="title-medium-2-semi-bold mb-0">Problemi?</h2>
                         <ul class="contact-list p-0">
                             <li>
-                                <a class="list-item" type="button" href="https://www.comune.montelupo-fiorentino.fi.it/home/segnalazione-disservizio/" title="segnala un disservizio" target= “_blank”>
-                                    <svg class="icon"><use href="assets/dist/svg/sprites.svg#it-map-marker-circle"></use></svg>
+                                <a class="list-item" type="button" href="<?= htmlspecialchars(URL_SEGNALAZIONI) ?>" title="segnala un disservizio" target="_blank">
+                                    <svg class="icon" aria-hidden="true" focusable="false"><use href="assets/dist/svg/sprites.svg#it-map-marker-circle"></use></svg>
                                     <span class="span-custom">Segnala un disservizio</span>
                                 </a>
                             </li>

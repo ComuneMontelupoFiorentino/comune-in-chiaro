@@ -1,3 +1,7 @@
+# config.php contiene solo un array PHP e non stampa nulla se
+# eseguito direttamente, ma e' comunque buona norma negare l'accesso
+# diretto: nessuna richiesta HTTP deve poter raggiungere questi file.
+
 <IfModule mod_authz_core.c>
     Require all denied
 </IfModule>

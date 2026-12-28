@@ -1,6 +1,5 @@
-
-<div id="spinnerLoadService" class="col-6 col-lg-3"></div>
-<section>
+<div id="spinnerLoadService" class="page-loader-overlay"></div>
+<section id="main-content">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-12 col-lg-10"><br>
@@ -22,12 +21,13 @@
                     </nav>
                 </div><br>
                 <?php } ?>
-                <h1 id="title-head-service">
-					<span class="visually-hidden">Titolo del servizio</span>
-				</h1>
-                <p id="subtitle-head-service"></p>
-                <div id="alertMessageService" class="alert" role="alert" style="display:none;">
-                </div>
+                
+                <h1 id="title-head-service" class="fade-in-left delay-2">
+			        <span class="visually-hidden">Titolo del servizio</span>
+		        </h1>
+                <p id="subtitle-head-service" class="fade-in-left delay-2"></p>
+                <div id="alertMessageService" class="alert fade-in delay-1" role="alert" style="display:none;"></div>
+                <p id="last_update" class="text-muted small mb-3 text-end fade-in-right delay-1"></p>
             </div> 
         </div>
     </div>

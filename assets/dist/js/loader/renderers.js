@@ -22,13 +22,8 @@
       .replace(/>/g, '&gt;');
   }
 
-  // --- URL del JSON letto da data-url ([data-loader] è la config) ---
-  function getJsonUrl() {
-    var cfg = document.querySelector('[data-loader][data-url]') || document.querySelector('[data-url]');
-    return cfg ? cfg.getAttribute('data-url') : null;
-  }
-
-  function getData() { return _cache || []; }
+  // --- regola unica: nasconde le "sheet" ovunque (griglia iniziale + ricerca) ---
+  function isVisible(item) { return item.type !== 'sheet'; }
 
   function loadData() {
     if (_cache) return Promise.resolve(_cache);
@@ -38,12 +33,20 @@
     return fetch(url)
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        _cache = Array.isArray(d) ? d : (d.items || d.servizi || []);
-        log('JSON caricato:', _cache.length, _cache);
-        return _cache;
-      })
+       _cache = (Array.isArray(d) ? d : (d.items || d.servizi || [])).filter(isVisible); // <-- usa isVisible
+       log('JSON caricato:', _cache.length, _cache);
+       return _cache;
+     })
       .catch(function (e) { log('ERRORE fetch JSON:', e); return []; });
+   }
+
+  // --- URL del JSON letto da data-url ([data-loader] è la config) ---
+  function getJsonUrl() {
+    var cfg = document.querySelector('[data-loader][data-url]') || document.querySelector('[data-url]');
+    return cfg ? cfg.getAttribute('data-url') : null;
   }
+
+  function getData() { return _cache || []; }
 
   // --- normalizzazione: minuscolo + accenti, MANTENENDO la lunghezza ---
   var FOLD = {'à':'a','á':'a','â':'a','ä':'a','ã':'a','å':'a','è':'e','é':'e','ê':'e','ë':'e',
@@ -132,44 +135,42 @@
 
   // ========================= TEMPLATE (con highlight) =========================
   function tpl(s, q) {
-    var SPRITES = BASE_URL + 'assets/dist/svg/sprites.svg';
-    var tagsHtml = '';
-
-    if (Array.isArray(s.tags) && s.tags.length) {
-      var visibleTags = s.tags.slice(0, 2);
-      var tagsListHtml = visibleTags.map(function (t) {
-        return '<span class="badge-tag"> #' + highlight(String(t), q) + '</span>';
-      }).join('');
-
-      if (s.tags.length > 2) {
-        var remainingTags = s.tags.slice(2);
-        var popoverContent = remainingTags.map(function (t) {
-          return "<span class='badge-tag popover-badge'>#" + highlight(String(t), q) + "</span>";
-        }).join(' ');
-        var overflowCount = s.tags.length - 2;
-        tagsListHtml += '<button type="button" role="button" tabindex="0" class="btn badge-tag badge-more" '
-          + 'data-bs-toggle="popover" data-bs-trigger="focus" data-bs-placement="top" '
-          + 'data-bs-html="true" title="" '
-          + 'data-popover-html="' + attrEncode(popoverContent) + '"> +' + overflowCount + '</button>';
-      }
-      tagsHtml = '<div class="card-tags text-muted tags-costum">' + tagsListHtml + '</div>';
+  var SPRITES = BASE_URL + 'assets/dist/svg/sprites.svg';
+  var tagsHtml = '';
+  if (Array.isArray(s.tags) && s.tags.length) {
+    var visibleTags = s.tags.slice(0, 2);
+    var tagsListHtml = visibleTags.map(function (t) {
+      return '<span class="badge-tag"> #' + highlight(String(t), q) + '</span>';
+    }).join('');
+    if (s.tags.length > 2) {
+      var remainingTags = s.tags.slice(2);
+      var popoverContent = remainingTags.map(function (t) {
+        return "<span class='badge-tag popover-badge'>#" + highlight(String(t), q) + "</span>";
+      }).join(' ');
+      var overflowCount = s.tags.length - 2;
+      var overflowLabel = 'Altri ' + overflowCount + ' tag: ' + remainingTags.join(', ');
+      tagsListHtml += '<button type="button" tabindex="0" class="btn badge-tag badge-more" '
+        + 'data-bs-toggle="popover" data-bs-trigger="focus" data-bs-placement="top" '
+        + 'data-bs-html="true" aria-label="' + esc(overflowLabel) + '" '
+        + 'data-popover-html="' + attrEncode(popoverContent) + '"> +' + overflowCount + '</button>';
     }
-
-    return ''
-      + '<div class="card-wrapper"><div class="card card-costum"><div class="card-body">'
-      + '  <div class="categoryicon-top">'
-      + '    <h3 style="text-transform: uppercase;font-size: 1.5rem;">' + highlight(s.title, q) + '</h3>'
-      + '    <span class="badge bg-secondary"' + (s.new ? '' : ' style="display: none;"') + '>New</span>'
-      + '  </div>'
-      + '  <p class="card-tags text-muted text-muted-costum">' + highlight(s.desc, q) + '</p>'
-      + '  <a' + (s.id ? ' id="' + esc(s.id) + '"' : '') + ' class="read-more-costum" href="' + (s.link || '#') + '">'
-      + '    <span class="text">ACCEDI AL SERVIZIO</span>'
-      + '    <svg class="icon"><use href="' + SPRITES + '#it-arrow-right"></use></svg>'
-      + '  </a>'
-      + tagsHtml
-      + '</div></div></div>';
+    tagsHtml = '<div class="card-tags text-muted tags-costum">' + tagsListHtml + '</div>';
   }
-  Loader.register('servizi', tpl); // sostituisce il register precedente
+  return ''
+    + '<div class="card-wrapper"><div class="card card-costum"><div class="card-body">'
+    + '  <div class="categoryicon-top">'
+    + '    <h2 style="text-transform: uppercase;font-size: 1.5rem;">' + highlight(s.title, q) + '</h2>'
+    + '    <span class="badge bg-secondary"' + (s.new ? '' : ' style="display: none;"') + '>New</span>'
+    + '  </div>'
+    + '  <p class="card-tags text-muted text-muted-costum">' + highlight(s.desc, q) + '</p>'
+    + '  <a' + (s.id ? ' id="' + esc(s.id) + '"' : '') + ' class="read-more-costum" href="' + (s.link || '#') + '" aria-label="Accedi al servizio: ' + esc(s.title) + '">'
+    + '    <span class="text">ACCEDI AL SERVIZIO</span>'
+    + '    <svg class="icon" aria-hidden="true" focusable="false"><use href="' + SPRITES + '#it-arrow-right"></use></svg>'
+    + '  </a>'
+    + tagsHtml
+    + '</div></div></div>';
+}
+  Loader.register('servizi', tpl, isVisible); // sostituisce il register precedente
 
   // ========================= RENDER + RICERCA =========================
   function initPopovers(scope) {

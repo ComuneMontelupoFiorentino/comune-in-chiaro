@@ -5,7 +5,7 @@
  * opendata_relay.php
  * =============================================================================
  *
- * Relay minimale, SAME-ORIGIN, verso dati.toscana.it. Usato come UNICO
+ * Relay minimale, SAME-ORIGIN, verso il portale CKAN. Usato come UNICO
  * endpoint (non piu' come fallback) per i dataset i cui link di download non
  * restituiscono Access-Control-Allow-Origin, quindi non chiamabili
  * direttamente dal browser via fetch().
@@ -20,7 +20,7 @@
  *
  * Uso in services.json (endpoint singolo, non piu' array):
  *
- *   "fetch": "assets/api/opendata_relay.php?u=https%3A%2F%2Fdati.toscana.it%2F..."
+ *   "fetch": "api/opendata_relay.php?u=https%3A%2F%2Fdati.esempio-ente.it%2F..."
  *
  * Perche' funziona senza CORS: la richiesta browser -> questo file e'
  * SAME-ORIGIN (stesso dominio dell'app). La richiesta questo file -> CKAN e'
@@ -34,11 +34,36 @@ declare(strict_types=1);
 // Solo questi host sono inoltrabili: protezione anti-SSRF, non rimuovere
 // anche se il portale "resta inalterato" — protegge comunque da un uso
 // improprio del parametro "u" (es. per raggiungere host interni della rete).
-const ALLOWED_HOSTS = [''];
+// DA COMPILARE con l'host del proprio portale, es. ['dati.esempio-ente.it'].
+// Finche' la lista e' vuota il relay rifiuta ogni richiesta (403).
+const ALLOWED_HOSTS = [];
 
 const CONNECT_TIMEOUT = 8;   // secondi
 const TIMEOUT         = 15;  // secondi (totale)
 const MAX_REDIRECTS   = 5;
+
+// Tipi di contenuto che ci si aspetta da un portale opendata CKAN.
+// Qualunque altro Content-Type restituito dalla sorgente viene
+// forzato a un download generico invece di essere ripropagato cosi'
+// com'e' (difesa in profondita': non ci si fida ciecamente di cosa
+// risponde l'host remoto, anche se e' in whitelist).
+const ALLOWED_CONTENT_TYPES = [
+    'application/json',
+    'application/geo+json',
+    'application/geojson',
+    'text/csv',
+    'application/csv',
+    'application/xml',
+    'text/xml',
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+];
+
+// Limite alla dimensione della risposta scaricata, per evitare che
+// una risposta enorme (o un uso ripetuto malevolo del relay) esaurisca
+// la memoria del processo PHP. Regola il valore in base ai dataset
+// piu' pesanti che ti aspetti di dover servire.
+const MAX_RESPONSE_BYTES = 100 * 1024 * 1024; // 100 MB
 
 // Se la rete interna esce su internet solo tramite un proxy aziendale,
 // impostalo qui (altrimenti lasciare vuoto).
@@ -77,33 +102,92 @@ if (
     fail(403, 'host non consentito');
 }
 
+/**
+ * Verifica che un URL abbia scheme http/https e host in ALLOWED_HOSTS.
+ * Usata sia sull'URL iniziale sia su ogni singolo redirect: un redirect
+ * NON e' automaticamente fidato solo perche' la richiesta di partenza
+ * lo era (SSRF via redirect altrimenti bypassa la whitelist).
+ */
+function isAllowedUrl(string $url): bool
+{
+    $parts = parse_url($url);
+
+    return
+        $parts !== false
+        && !empty($parts['scheme']) && !empty($parts['host'])
+        && in_array(strtolower($parts['scheme']), ['http', 'https'], true)
+        && in_array(strtolower($parts['host']), ALLOWED_HOSTS, true);
+}
+
 /* ---------------------------------------------------------------------------
  * Richiesta verso CKAN (server-to-server: nessun vincolo CORS qui).
  * Nessuna cache: ogni chiamata rifà sempre la fetch da CKAN.
+ *
+ * IMPORTANTE: CURLOPT_FOLLOWLOCATION e' disattivato apposta. I redirect
+ * vengono seguiti manualmente, uno alla volta, RIVALIDANDO l'host della
+ * destinazione ad ogni hop contro ALLOWED_HOSTS. Se si lasciasse fare
+ * a cURL in automatico, un redirect verso un host arbitrario (anche
+ * partendo da un URL iniziale legittimo) bypasserebbe completamente la
+ * whitelist: e' un vettore SSRF concreto, non solo teorico.
  * ---------------------------------------------------------------------- */
-$ch = curl_init($target);
+$currentUrl = $target;
+$body = false;
+$err = '';
+$code = 0;
+$ctype = '';
 
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_FOLLOWLOCATION => true,        // i /download CKAN spesso rimbalzano
-    CURLOPT_MAXREDIRS      => MAX_REDIRECTS,
-    CURLOPT_CONNECTTIMEOUT => CONNECT_TIMEOUT,
-    CURLOPT_TIMEOUT        => TIMEOUT,
-    CURLOPT_HTTPHEADER     => ['Accept: application/json, application/geo+json, */*'],
-    CURLOPT_USERAGENT      => 'comune-in-chiaro-opendata-relay/1.0',
-    CURLOPT_SSL_VERIFYPEER => true,
-    CURLOPT_SSL_VERIFYHOST => 2,
-]);
+for ($hop = 0; $hop <= MAX_REDIRECTS; $hop++) {
 
-if (OUTBOUND_PROXY !== '') {
-    curl_setopt($ch, CURLOPT_PROXY, OUTBOUND_PROXY);
+    if (!isAllowedUrl($currentUrl)) {
+        fail(403, 'host non consentito', 'redirect verso host non in whitelist');
+    }
+
+    $ch = curl_init($currentUrl);
+
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => false,   // gestito manualmente, vedi sopra
+        CURLOPT_HEADER         => false,
+        CURLOPT_CONNECTTIMEOUT => CONNECT_TIMEOUT,
+        CURLOPT_TIMEOUT        => TIMEOUT,
+        CURLOPT_HTTPHEADER     => ['Accept: application/json, application/geo+json, */*'],
+        CURLOPT_USERAGENT      => 'comune-in-chiaro-opendata-relay/1.0',
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+        // Interrompe il download se supera il limite, invece di
+        // caricare tutto in memoria e scoprirlo solo dopo.
+        CURLOPT_NOPROGRESS       => false,
+        CURLOPT_XFERINFOFUNCTION => static function ($resource, $downloadSize, $downloaded, $uploadSize, $uploaded): int {
+            return $downloaded > MAX_RESPONSE_BYTES ? 1 : 0; // != 0 abortisce il transfer
+        },
+    ]);
+
+    if (OUTBOUND_PROXY !== '') {
+        curl_setopt($ch, CURLOPT_PROXY, OUTBOUND_PROXY);
+    }
+
+    $result = curl_exec($ch);
+    $err    = curl_error($ch);
+    $code   = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $ctype  = (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+    $location = curl_getinfo($ch, CURLINFO_REDIRECT_URL);
+    curl_close($ch);
+
+    if ($result === false) {
+        fail(502, 'opendata non raggiungibile', $err !== '' ? $err : 'download interrotto (limite dimensione superato?)');
+    }
+
+    // 3xx con Location: valida il prossimo hop e ripeti il ciclo.
+    if ($code >= 300 && $code < 400 && $location) {
+        // parse_url puo' restituire path relativi da alcuni server:
+        // risolviamo rispetto all'URL corrente prima di validare.
+        $currentUrl = (string) $location;
+        continue;
+    }
+
+    $body = $result;
+    break;
 }
-
-$body  = curl_exec($ch);
-$err   = curl_error($ch);
-$code  = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-$ctype = (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
-curl_close($ch);
 
 if ($body === false || $code === 0) {
     fail(502, 'opendata non raggiungibile', $err);
@@ -113,7 +197,13 @@ if ($code >= 400) {
     fail($code, 'errore dalla sorgente opendata', 'HTTP ' . $code);
 }
 
-if ($ctype === '') {
+// Whitelist del Content-Type: qualunque tipo non atteso viene forzato
+// a download generico invece di essere ripropagato cosi' com'e'.
+$ctypeBase = strtolower(trim(explode(';', $ctype)[0] ?? ''));
+
+if ($ctypeBase === '' || !in_array($ctypeBase, ALLOWED_CONTENT_TYPES, true)) {
+    $ctype = 'application/octet-stream';
+} elseif ($ctype === '') {
     $ctype = 'application/json; charset=utf-8';
 }
 
