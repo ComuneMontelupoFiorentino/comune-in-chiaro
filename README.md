@@ -19,11 +19,14 @@ views/             partial PHP (header, footer, error page, testate servizio e s
 > Il repository contiene la piattaforma con **valori di esempio**: le pagine dei
 > singoli servizi, i dataset e i riferimenti reali dell'ente non sono inclusi.
 > Le pagine vanno aggiunte in `views/services/services/` e `views/services/sheets/`,
-> con il nome uguale all'`id` del servizio (es. `test.php`).
+> con il nome uguale all'`id` del servizio (es. `test.php`): finché la pagina non
+> esiste, il servizio risponde 404. Un eventuale script dedicato va in
+> `assets/dist/js/services/services/services-<id>.js` (per le schede
+> `assets/dist/js/services/sheets/sheets-<id>.js`) e viene caricato da solo.
 
 ## Prerequisiti
 
-`PHP >= 8.1`
+`PHP >= 8.1` con estensione cURL (usata dal relay)
 
 `CKAN >= 2.10`
 
@@ -75,9 +78,16 @@ Array di **servizi**. Campi principali di ogni servizio:
 | `desc` | sottotitolo, testo semplice | |
 | `alert` | array `{typeAlert, text}` — **solo `alert[0]` viene mostrato** | |
 | `descriptiion` | *(sic, refuso storico mantenuto nel codice)* array di blocchi `{tag: testo}` per il modale info. Tag ammessi: `p, b, i, strong, em, h3, h4, span, ul, li, br` | |
+| `link` | indirizzo aperto dalla card in home, es. `?service=test&map=true&breadCrumb=true` | per i `service` |
+| `tags` | array di parole chiave mostrate nella card | |
+| `new` | `true` = etichetta "New" nella card | |
+| `allowEmbed` | `true` = il servizio si può incorporare in un iframe (`?embed=true`) dal sito indicato in `embed_parent_origin` | |
 | `datasets` | vedi sotto | |
 
-Esempio reale (da `assets/data/services.json`):
+Parametri utilizzabili in `link`: `map=true` carica Leaflet e Turf, `breadCrumb=true`
+mostra il percorso di navigazione, `scan=true` carica il lettore di QR code.
+
+Esempio minimo (quello completo è in `assets/data/services.json`):
 
 ```json
 {
@@ -91,9 +101,9 @@ Esempio reale (da `assets/data/services.json`):
     {
       "nameDataset": "Dataset1",
       "alias": "test1",
-      "url": "https://esempio.it/test1",
+      "url": "https://dati.esempio-ente.it/test1",
       "cache": true,
-      "fetch": "https://esempio.it/test1"
+      "fetch": "https://dati.esempio-ente.it/test1"
     }
   ]
 }
@@ -155,17 +165,21 @@ se manca si usa `default.svg`.
 ## Usare `OpenData` in una pagina
 
 ```javascript
-await OpenData.loadService('cerca-manutenzioni');   // legge services.json, registra i dataset
-const plan = await OpenData.getData('plan');         // filtri già applicati; sort/limit no
+await OpenData.loadService('test');               // legge services.json, registra i dataset
+const dati = await OpenData.getData('test1');     // filtri già applicati; sort/limit no
 
-plan.forEach(i => console.log(i.location, i.status));
+console.log(dati);
 ```
+
+`getData` restituisce i dati **nella stessa forma del file sorgente**: un array
+resta un array, un GeoJSON resta una `FeatureCollection`, un JSON raggruppato
+(`recordsPath`) resta raggruppato.
 
 Altri metodi utili:
 
 ```javascript
-await OpenData.refresh('plan');           // ignora la cache
-OpenData.getInfo('plan');                 // { elapsedMs, recordCount, source, timestamp }
+await OpenData.refresh('test1');          // ignora la cache
+OpenData.getInfo('test1');                // { recordCount, source, timestamp }
 OpenData.onError((err, ctx) => { ... });  // logica aggiuntiva oltre all'alert automatico
 ```
 
@@ -177,7 +191,7 @@ in produzione conviene impostare sempre `data-url` esplicitamente.
 Filtri con `"source": "query"` (es. su `?obj_id=15`) si applicano da soli
 aprendo la pagina con quel parametro in URL: nessuna logica di filtraggio da
 scrivere lato pagina. Per le pagine di dettaglio
-vedi "Schede" qui sotto.
+vedi "Schede" qui sopra.
 
 Più servizi nella stessa pagina condividono lo stesso Registry: alias uguali
 tra servizi diversi si sovrascrivono a vicenda — usa alias namespaced
@@ -218,7 +232,7 @@ su altri server va bloccata nella configurazione.
 | `onError(fn)` | handler aggiuntivo `(err, context)` |
 | `register(list)` / `get(alias)` / `aliases()` | gestione diretta del Registry |
 | `loadServices(url?)` | scarica `services.json` intero |
-| `loadService(id, url?)` | trova il servizio (per `id` o per `?service=` nel `link`) e ne registra i dataset |
+| `loadService(id, url?)` | trova il servizio (per `id` o per `?service=` / `?sheet=` nel `link`) e ne registra i dataset |
 | `getData(alias, opts?)` | dati filtrati (Promise); `opts: {config, init, silent}` |
 | `refresh(alias, opts?)` | come sopra ma invalida prima la cache |
 | `getInfo(alias)` | statistiche ultimo fetch riuscito, o `null` |
@@ -235,3 +249,5 @@ su altri server va bloccata nella configurazione.
 | `#list-dataset-used` | elenco dataset in testata |
 | `[data-bs-target="#modalDataset"]` | bottone apertura modale dataset (nascosto se nessun dataset) |
 | `#infoServiceModal` | modale con `descriptiion` |
+| `#last_update` | data di "Ultimo aggiornamento" (`lastUpdate`) |
+| `#categoryOBJ` | categoria dell'oggetto, solo schede (`category`) |
