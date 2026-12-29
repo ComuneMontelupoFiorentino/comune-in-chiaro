@@ -1,6 +1,7 @@
 {% extends 'base.twig' %}
 {# Indirizzo della pagina con i filtri scelti piu' i parametri dati #}
-{% set filtri = {service: pagina.id} %}
+{% set pagina_base = incorporata ? {service: pagina.id, embed: 'true'} : {service: pagina.id} %}
+{% set filtri = pagina_base %}
 {% for f in pagina.filters ?? [] %}{% if scelte[f.field] %}{% set filtri = filtri|merge({(f.param): scelte[f.field]}) %}{% endif %}{% endfor %}
 {% macro icona(base, nome, classi) %}<svg class="icon {{ classi }}" aria-hidden="true"><use href="{{ base }}assets/dist/svg/sprites.svg#{{ nome }}"></use></svg>{% endmacro %}
 
@@ -19,6 +20,9 @@
 </div>
 <main class="py-4" id="main-content" hx-history-elt hx-target="#main-content" hx-select="#main-content" hx-swap="outerHTML" hx-indicator="#attesa"><div class="container"><div class="row justify-content-center"><div class="col-12 col-lg-10">
 
+    {% if incorporata %}
+    <h1 class="visually-hidden">{{ pagina.title }}</h1>
+    {% else %}
     <nav class="breadcrumb-container" aria-label="Percorso di navigazione">
         <ol class="breadcrumb p-0">
             <li class="breadcrumb-item"><a href="{{ config.base }}">Home</a><span class="separator" aria-hidden="true">/</span></li>
@@ -40,6 +44,7 @@
         {% endif %}
     </div>
     {% endif %}
+    {% endif %}
     {% if aggiornato %}<p class="text-muted small mb-3 text-end">Ultimo aggiornamento {{ include('data.twig', {data: aggiornato}) }}</p>{% endif %}
 
     {% if pagina.filters ?? [] %}
@@ -54,6 +59,7 @@
         <div id="filtri" class="accordion-collapse collapse{{ attivi ? ' show' }}" role="region" aria-labelledby="titolo-filtri"><div class="accordion-body">
             <form action="{{ config.base }}" method="get" hx-get="{{ config.base }}" hx-trigger="change, submit" hx-push-url="true">
                 <input type="hidden" name="service" value="{{ pagina.id }}">
+                {% if incorporata %}<input type="hidden" name="embed" value="true">{% endif %}
                 <div class="row pt-5">
                     {% for f in pagina.filters ?? [] %}
                     {% set valori = vista.opzioni[f.field] %}
@@ -63,7 +69,7 @@
                         <input type="text" class="form-control" id="f-{{ f.param }}" name="{{ f.param }}" value="{{ scelte[f.field] }}" list="lista-{{ f.param }}" autocomplete="off">
                         <datalist id="lista-{{ f.param }}">{% for v in valori %}<option value="{{ v }}"></option>{% endfor %}</datalist>
                         {% if f.map is defined %}
-                        <button type="button" class="btn btn-link p-0 mt-3" data-bs-toggle="modal" data-bs-target="#mappa" data-titolo="{{ f.map.title }}" data-geojson="?{{ {service: pagina.id, geojson: f.map.alias}|url_encode }}" data-campo="{{ f.map.field }}" data-popup="{{ f.map.popup ?? 'vedi i risultati' }}" data-link="?{{ {service: pagina.id}|url_encode }}&amp;{{ f.param }}=">
+                        <button type="button" class="btn btn-link p-0 mt-3" data-bs-toggle="modal" data-bs-target="#mappa" data-titolo="{{ f.map.title }}" data-geojson="?{{ {service: pagina.id, geojson: f.map.alias}|url_encode }}" data-campo="{{ f.map.field }}" data-popup="{{ f.map.popup ?? 'vedi i risultati' }}" data-link="?{{ pagina_base|url_encode }}&amp;{{ f.param }}=">
                             {{ _self.icona(config.base, 'it-map-marker-circle', 'icon-primary') }} {{ f.map.label }}
                         </button>
                         {% endif %}
@@ -80,7 +86,7 @@
                     {% endfor %}
                 </div>
                 <div class="text-end">
-                    <a href="?{{ {service: pagina.id}|url_encode }}" class="btn btn-outline-secondary btn-sm" hx-boost="true">Azzera filtri</a>
+                    <a href="?{{ pagina_base|url_encode }}" class="btn btn-outline-secondary btn-sm" hx-boost="true">Azzera filtri</a>
                     <button type="submit" class="btn btn-primary btn-sm">Cerca</button>
                 </div>
             </form>
@@ -174,6 +180,7 @@
     </div>
     <div class="modal-footer"><button class="btn btn-primary btn-sm" type="button" data-bs-dismiss="modal">Chiudi</button></div>
 </div></div></div>
+{% if not incorporata %}
 {{ include('note_dati.twig') }}
 {% if config.url_segnalazioni ?? '' %}
 <section class="hero-search py-4"><div class="container"><div class="row justify-content-center"><div class="col-12 col-lg-6">
@@ -182,5 +189,6 @@
         <p class="mt-3 mb-0"><a href="{{ config.url_segnalazioni }}">{{ _self.icona(config.base, 'it-map-marker-circle', 'icon-primary') }} Segnala un disservizio</a></p>
     </div></div>
 </div></div></div></section>
+{% endif %}
 {% endif %}
 {% endblock %}

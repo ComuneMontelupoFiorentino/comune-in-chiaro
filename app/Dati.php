@@ -17,7 +17,7 @@ final class Dati
     public function __construct(private string $cartella, private int $scadenza) {}
 
     /** Riscarica i dataset scaduti, insieme. Da chiamare prima di leggerli. */
-    public function aggiorna(array $datasets): void
+    public function aggiorna(array $datasets, bool $riprova = true): void
     {
         $multi = curl_multi_init();
         curl_multi_setopt($multi, CURLMOPT_MAX_HOST_CONNECTIONS, 2); // non sovraccaricare il portale
@@ -44,8 +44,13 @@ final class Dati
             }
         } while ($inCorso);
 
+        $falliti = [];
         foreach ($attivi as [$ch, $file, $ds]) {
             $stato = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+            if ($stato >= 500 && $riprova) { // errore temporaneo del portale
+                $falliti[] = $ds;
+                continue;
+            }
             $testo = $stato === 200 ? self::prepara((string) curl_multi_getcontent($ch), $ds['key'] ?? null) : null;
             if ($testo === null) {
                 error_log("[DATI] {$ds['alias']} non disponibile (HTTP $stato) " . curl_error($ch));
@@ -55,6 +60,10 @@ final class Dati
             $tmp = $file . '.' . bin2hex(random_bytes(4)); // scrittura atomica
             file_put_contents($tmp, $testo);
             rename($tmp, $file);
+        }
+        if ($falliti) {
+            sleep(1);
+            $this->aggiorna($falliti, false);
         }
     }
 

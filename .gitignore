@@ -1,6 +1,8 @@
 # Configurazione e dati di questa installazione
 /app/config/config.php
 /app/config/services.json
+/app/statistiche/*
+!/app/statistiche/leggimi.txt
 /app/cache/*
 !/app/cache/leggimi.txt
 

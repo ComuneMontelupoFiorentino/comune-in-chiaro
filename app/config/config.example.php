@@ -4,7 +4,7 @@
 return [
     'name_service'    => 'NOME SERVIZIO',
     'desc_service'    => 'Descrizione del servizio',
-    'version_service' => '2.0.0-beta.2',
+    'version_service' => '2.0.0-beta.3',
     'ente'            => 'Nome Ente',
     'site_pa'         => 'https://www.esempio-ente.it/',
 
@@ -36,7 +36,18 @@ return [
     // e non raggiungibile dal web. Se non esiste, PHP prova a crearla.
     'cache'           => __DIR__ . '/../cache',
 
-    // I dataset si riscaricano una volta al giorno, alla prima visita dopo
-    // quest'ora: scegliere un orario successivo all'aggiornamento del portale.
-    'aggiorna_alle'   => '04:00',
+    // Siti che possono incorporare i servizi con "allowEmbed": true (vuoto = nessuno).
+    'siti_autorizzati' => ['https://www.esempio-ente.it'],
+
+    // Statistiche: cartella scrivibile da PHP e non raggiungibile dal web ('' = spente).
+    // Un file CSV al mese; quelli piu' vecchi di "statistiche_mesi" vengono eliminati.
+    'statistiche'      => __DIR__ . '/../statistiche',
+    'statistiche_mesi' => 12,
+    // true = registra anche l'IP con le ultime parti azzerate (es. 93.45.0.0).
+    // Prima di attivarlo, verificarlo con il responsabile della protezione dei dati.
+    'statistiche_ip'   => false,
+
+    // I dataset si riscaricano alla prima visita dopo questi orari: scegliere
+    // orari successivi agli aggiornamenti del portale.
+    'aggiorna_alle'   => ['04:00'],
 ];

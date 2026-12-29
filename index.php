@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/app/Dati.php';
 require __DIR__ . '/app/Ricerca.php';
 require __DIR__ . '/app/Calendario.php';
+require __DIR__ . '/app/Statistiche.php';
 
 date_default_timezone_set('Europe/Rome');
 
@@ -14,8 +15,9 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: geolocation=(self), camera=(), microphone=()');
 header('Cross-Origin-Opener-Policy: same-origin');
 header('Cross-Origin-Resource-Policy: same-origin');
-header("Content-Security-Policy: default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; "
-    . "style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+$csp = "default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' data:; "
+    . "style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+header("Content-Security-Policy: $csp");
 
 if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'HEAD'], true)) {
     header('Allow: GET, HEAD');
@@ -33,9 +35,15 @@ $config = require __DIR__ . '/app/config/config.php';
 require __DIR__ . '/app/vendor/autoload.php';
 $twig = new Twig\Environment(new Twig\Loader\FilesystemLoader(__DIR__ . '/app/templates'));
 $twig->addGlobal('config', $config);
+$twig->addGlobal('incorporata', false);
+
+$statistiche = new Statistiche($config['statistiche'] ?? '', $config['statistiche_ip'] ?? false, $config['statistiche_mesi'] ?? 12);
+$visita = [];
 
 function mostra(Twig\Environment $twig, string $template, array $dati = [], int $stato = 200): never
 {
+    global $statistiche, $visita;
+    $statistiche->registra($visita, $stato);
     http_response_code($stato);
     exit($twig->render("$template.twig", $dati));
 }
@@ -51,9 +59,11 @@ $servizi = json_decode(file_get_contents(__DIR__ . '/app/config/services.json'),
 if (array_intersect_key($_GET, ['main' => 1, 'sheet' => 1, 'service' => 1]) === []) {
     $q = mb_substr(parametro('q'), 0, 100);
     $visibili = array_filter($servizi, fn($s) => $s['type'] === 'service' && Ricerca::trova($s, $q));
+    $visita = ['pagina' => 'home', 'ricerca' => $q === '' ? '' : ($visibili ? $q : '(nessun risultato)')];
     mostra($twig, 'home', ['attiva' => 'home', 'servizi' => $visibili, 'q' => $q]);
 }
 if (parametro('main') === 'about') {
+    $visita = ['pagina' => 'about'];
     mostra($twig, 'about', ['attiva' => 'about']);
 }
 
@@ -65,6 +75,17 @@ if ($pagina === null || $pagina['type'] !== $tipo || !isset($pagina['template'])
     mostra($twig, 'messaggio', ['titolo' => 'Pagina non trovata', 'testo' => 'La pagina richiesta non esiste.'], 404);
 }
 
+$visita = ['pagina' => $pagina['id']];
+
+// Incorporamento in un altro sito: ?service=...&embed=true
+$siti = $config['siti_autorizzati'] ?? [];
+if (parametro('embed') === 'true' && ($pagina['allowEmbed'] ?? false) && $siti) {
+    header_remove('X-Frame-Options'); // non ammette un elenco di siti: decide la CSP
+    header('Content-Security-Policy: ' . str_replace("frame-ancestors 'none'", 'frame-ancestors ' . implode(' ', $siti), $csp));
+    $twig->addGlobal('incorporata', true);
+    $visita['incorporata'] = 'si';
+}
+
 $cache = $config['cache'];
 if (!is_dir($cache)) {
     @mkdir($cache, 0750);
@@ -73,11 +94,12 @@ if (!is_writable($cache)) {
     http_response_code(500);
     exit('PHP non riesce a scrivere nella cartella della cache (voce "cache" in app/config/config.php).');
 }
-$aggiornamento = strtotime('today ' . $config['aggiorna_alle']);
-if ($aggiornamento > time()) {
-    $aggiornamento = strtotime('yesterday ' . $config['aggiorna_alle']);
+// Ultimo orario di aggiornamento gia' passato: le copie precedenti vanno rinnovate
+$orari = [];
+foreach ((array) $config['aggiorna_alle'] as $ora) {
+    array_push($orari, strtotime("today $ora"), strtotime("yesterday $ora"));
 }
-$dati = new Dati($cache, $aggiornamento);
+$dati = new Dati($cache, max(array_filter($orari, fn($t) => $t <= time())));
 $datasets = array_column($pagina['datasets'], null, 'alias');
 $nonDisponibile = ['titolo' => 'Dati non disponibili', 'testo' => 'Il portale dei dati aperti non risponde. Riprova più tardi.'];
 
@@ -111,6 +133,13 @@ if ($pagina['template'] === 'calendario') {
     $scelte = array_map(fn($f) => mb_substr(parametro($f['param']), 0, 100), array_column($filtri, null, 'field'));
     $vista = Calendario::prepara($record, $scelte, parametro('mese'), parametro('giorno'));
 
+    // Il testo scritto a mano si registra solo se ha dato risultati: potrebbe contenere di tutto
+    $usati = array_filter($scelte);
+    $visita['filtri'] = $vista['totale']
+        ? implode(', ', array_map(fn($f) => $f['label'] . ': ' . $usati[$f['field']], array_filter($filtri, fn($f) => isset($usati[$f['field']]))))
+        : '(nessun risultato)';
+    $visita['giorno'] = $vista['giorno'];
+
     // Punti sulla mappa: dal dataset "points" se c'e', altrimenti da lat e lon del risultato
     $punti = $pagina['points'] ?? null;
     $oggetti = [];
@@ -137,6 +166,7 @@ $id = parametro('obj_id');
 if (!preg_match('/^[A-Za-z0-9_-]{1,50}$/', $id)) {
     mostra($twig, 'messaggio', ['titolo' => 'Richiesta non valida', 'testo' => 'Il codice manca o non è corretto.'], 400);
 }
+$visita['codice'] = strtoupper($id);
 $dati->aggiorna($datasets);
 $righe = array_map(fn($ds) => $dati->righe($ds, $id), $datasets);
 
