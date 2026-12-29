@@ -40,6 +40,7 @@ return [
     'siti_autorizzati' => ['https://www.esempio-ente.it'],
 
     // Statistiche: cartella scrivibile da PHP e non raggiungibile dal web ('' = spente).
+    // Qui va il percorso della cartella, non true: PHP la crea da solo alla prima visita.
     // Un file CSV al mese; quelli piu' vecchi di "statistiche_mesi" vengono eliminati.
     'statistiche'      => __DIR__ . '/../statistiche',
     'statistiche_mesi' => 12,
