@@ -62,3 +62,9 @@ finestra?.addEventListener('shown.bs.modal', async (evento) => {
 });
 
 document.getElementById('mappa-posizione')?.addEventListener('click', () => mappa.locate({ setView: true, maxZoom: 16 }));
+
+// Se dopo un aggiornamento il link premuto non c'e' piu' o e' nascosto, il focus riparte dai
+// risultati. offsetParent e' null sia per <body> (focus perso) sia per gli elementi nascosti.
+document.body.addEventListener('htmx:afterSettle', () => {
+  if (!document.activeElement?.offsetParent) document.getElementById('calendario')?.focus({ preventScroll: true });
+});
