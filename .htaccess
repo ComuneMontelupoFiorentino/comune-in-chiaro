@@ -1,0 +1,36 @@
+# === Regole originali del progetto (font web) ===
+<IfModule mod_mime.c>
+    AddType font/woff2 .woff2
+    AddType font/woff .woff
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(ttf|otf|eot|woff|woff2)$">
+        Header set Access-Control-Allow-Origin "*"
+    </FilesMatch>
+</IfModule>
+
+# === Requisiti AGID (Allegato 2 - Linee guida per lo sviluppo sicuro) ===
+
+# §6.4.3 Directory Listing: impedisce di elencare il contenuto di una
+# cartella priva di index.php/index.html (es. assets/data/) se richiesta
+# direttamente via URL.
+Options -Indexes
+
+# §5.2.4 Metodi TRACE e TRACK: vanno disattivati lato server. TraceEnable
+# non e' utilizzabile in .htaccess (solo in config del vhost), quindi lo
+# blocchiamo qui con mod_rewrite negando esplicitamente questi metodi su
+# qualunque risorsa, non solo su index.php.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK) [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
+
+# Fallback nel raro caso mod_rewrite non sia disponibile: nega esplicitamente
+# TRACE/TRACK anche qui (supportato da Apache 2.4+). POST e' mantenuto per
+# eventuali form di segnalazione presenti nel sito.
+<IfModule mod_authz_core.c>
+    <LimitExcept GET HEAD POST OPTIONS>
+        Require all denied
+    </LimitExcept>
+</IfModule>

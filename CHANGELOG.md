@@ -1,5 +1,14 @@
 # Novità
 
+## 2.0.1
+
+- Bootstrap Italia aggiornato dalla 2.17.5 alla 2.18.3.
+- `.htaccess` nella cartella principale: niente elenco delle cartelle, metodi TRACE e TRACK disattivati.
+- README: come aggiornare senza perdere configurazione e dati, elenco completo delle dipendenze.
+- Tolta dalla pagina "Cos'è" la versione di Bootstrap Italia, che non era corretta.
+
+**Passare dalla 2.0.0:** sovrascrivere i file e mettere `2.0.1` in `version_service` di `config.php`.
+
 ## 2.0.0
 
 Le pagine ora arrivano già compilate dal server: i dati li legge PHP, non più il browser.
