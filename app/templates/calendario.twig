@@ -10,15 +10,18 @@
 {% block script %}
     <script src="{{ config.base }}assets/dist/leaflet/leaflet.js" defer></script>
     <script src="{{ config.base }}assets/dist/js/htmx.min.js" defer></script>
-    <script src="mappa.js" defer></script>
+    <script src="mappa.js?v=12" defer></script>
 {% endblock %}
 
 {% block contenuto %}
+{# Gli id di link e pulsanti servono a htmx per rimettere il focus dov'era dopo l'aggiornamento #}
 {# htmx: filtri e calendario aggiornano solo <main> e intanto mostrano #attesa. Senza JavaScript sono link e modulo normali #}
 <div id="attesa" class="htmx-indicator position-fixed top-50 start-50 translate-middle" style="z-index: 1050; pointer-events: none;">
     <div class="progress-spinner progress-spinner-active"><span class="visually-hidden">Caricamento in corso...</span></div>
 </div>
-<main class="py-4" id="main-content" hx-history-elt hx-target="#main-content" hx-select="#main-content" hx-swap="outerHTML" hx-indicator="#attesa"><div class="container"><div class="row justify-content-center"><div class="col-12 col-lg-10">
+{# Letto dai lettori di schermo quando i risultati cambiano senza ricaricare la pagina #}
+<p id="annuncio" class="visually-hidden" role="status">{{ vista.totale == 1 ? '1 elemento presente' : vista.totale ~ ' elementi presenti' }}, {{ vista.titolo }}.{% if vista.giorno %} {{ include('data.twig', {data: vista.giorno}) }}: {{ vista.quanti == 1 ? '1 risultato' : vista.quanti ~ ' risultati' }}.{% endif %}</p>
+<main class="py-4" id="main-content" hx-history-elt hx-target="#main-content" hx-select="#main-content" hx-select-oob="#annuncio:innerHTML" hx-swap="outerHTML" hx-indicator="#attesa"><div class="container"><div class="row justify-content-center"><div class="col-12 col-lg-10">
 
     {% if incorporata %}
     <h1 class="visually-hidden">{{ pagina.title }}</h1>
@@ -86,7 +89,7 @@
                     {% endfor %}
                 </div>
                 <div class="text-end">
-                    <a href="?{{ pagina_base|url_encode }}" class="btn btn-outline-secondary btn-sm" hx-boost="true">Azzera filtri</a>
+                    <a id="azzera" href="?{{ pagina_base|url_encode }}" class="btn btn-outline-secondary btn-sm" hx-boost="true">Azzera filtri</a>
                     <button type="submit" class="btn btn-primary btn-sm">Cerca</button>
                 </div>
             </form>
@@ -94,7 +97,7 @@
     </div></div>
     {% endif %}
 
-    <p class="{{ vista.totale ? 'text-muted' : 'text-danger' }} small mt-4 mb-1" id="calendario">
+    <p class="{{ vista.totale ? 'text-muted' : 'text-danger' }} small mt-4 mb-1" id="calendario" tabindex="-1">
         {{ vista.totale == 0 ? 'Nessun risultato presente nel sistema per la ricerca.' : vista.totale == 1 ? '1 elemento presente.' : vista.totale ~ ' elementi presenti.' }}
     </p>
     <p class="fs-6 fw-bold text-dark mb-3">Clicca su una data per vedere i risultati</p>
@@ -105,7 +108,7 @@
         <div class="card-header d-flex justify-content-between align-items-center">
             {% for m in [vista.precedente, null, vista.successivo] %}
             {% if loop.index == 2 %}<strong>{{ vista.titolo }}</strong>
-            {% elseif m %}<a class="btn btn-outline-secondary btn-sm" href="?{{ filtri|merge({mese: m})|url_encode }}#calendario" aria-label="{{ loop.first ? 'Mese precedente' : 'Mese successivo' }}">{{ _self.icona(config.base, loop.first ? 'it-chevron-left' : 'it-chevron-right', 'icon-secondary icon-sm') }}</a>
+            {% elseif m %}<a id="{{ loop.first ? 'mese-precedente' : 'mese-successivo' }}" class="btn btn-outline-secondary btn-sm" href="?{{ filtri|merge({mese: m})|url_encode }}#calendario" aria-label="{{ loop.first ? 'Mese precedente' : 'Mese successivo' }}">{{ _self.icona(config.base, loop.first ? 'it-chevron-left' : 'it-chevron-right', 'icon-secondary icon-sm') }}</a>
             {% else %}<span class="px-4"></span>{% endif %}
             {% endfor %}
         </div>
@@ -118,7 +121,7 @@
                 <tr>{% for g in settimana %}
                     <td class="px-0{{ g and g.oggi ? ' today-cell-costum' }}{{ g and g.data == vista.giorno ? ' complementary-1-bg-a3' }}">
                     {%- if g and g.quanti -%}
-                    <a class="btn-calendar-costum fw-bold d-block" href="?{{ filtri|merge({giorno: g.data})|url_encode }}#risultati" aria-label="{{ g.n }} {{ vista.titolo }}, {{ g.quanti == 1 ? '1 risultato' : g.quanti ~ ' risultati' }}"{{ g.data == vista.giorno ? ' aria-current="date"'|raw }}>{{ g.n }}</a><span class="calendar-dot dot-planned" aria-hidden="true"></span>
+                    <a id="giorno-{{ g.data }}" class="btn-calendar-costum fw-bold d-block" href="?{{ filtri|merge({giorno: g.data})|url_encode }}#risultati" aria-label="{{ g.n }} {{ vista.titolo }}, {{ g.quanti == 1 ? '1 risultato' : g.quanti ~ ' risultati' }}"{{ g.data == vista.giorno ? ' aria-current="date"'|raw }}>{{ g.n }}</a><span class="calendar-dot dot-planned" aria-hidden="true"></span>
                     {%- elseif g -%}<span class="btn-calendar-costum">{{ g.n }}</span>{%- endif -%}
                     </td>
                 {% endfor %}</tr>

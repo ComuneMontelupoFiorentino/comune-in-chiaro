@@ -13,7 +13,7 @@
     --bs-bg-dark-custom: #202a2e;
     --bs-white: #fff;
     --bs-white-transparent: rgba(255, 255, 255, 0.1);
-    --bs-white-text-muted: #ffffffb3;
+    --bs-white-text-muted: #fffffff2;
     --bs-white-icon-muted: #fff9;
     --bs-black: #000;
 
@@ -312,6 +312,26 @@ a.read-more {
 .btn-primary {
     --bs-btn-bg: var(--bs-primary-custom) !important;
     --bs-btn-border-color: var(--bs-primary-custom) !important;
+    --bs-btn-disabled-bg: var(--bs-primary-custom);
+    --bs-btn-disabled-border-color: var(--bs-primary-custom);
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible,
+.btn-primary:active {
+    background-color: var(--bs-primary-hover-custom) !important;
+    border-color: var(--bs-primary-hover-custom) !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus-visible,
+.btn-outline-primary:active {
+    color: var(--bs-primary-hover-custom) !important;
+}
+
+/* Le frecce del calendario devono restare visibili sullo sfondo grigio */
+.btn-outline-secondary:hover .icon {
+    fill: var(--bs-white) !important;
 }
 
 .btn-outline-primary {
@@ -349,6 +369,11 @@ a.read-more {
 
 .icon-search-home {
   fill: white;
+}
+
+/* La X di chiusura a meta' opacita' non raggiunge il contrasto minimo di 3:1 */
+.btn-close {
+    opacity: 1;
 }
 
 /* =====================================================================

@@ -1,7 +1,7 @@
 # Comune in Chiaro
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENCE)
-[![Bootstrap Italia](https://img.shields.io/badge/Bootstrap_Italia-2.17.5-blue)](https://italia.github.io/bootstrap-italia/)
+[![Bootstrap Italia](https://img.shields.io/badge/Bootstrap_Italia-2.18.3-blue)](https://italia.github.io/bootstrap-italia/)
 
 Servizi per consultare i dati aperti di un ente: calendari con filtri e mappe,
 schede di singoli oggetti. Un servizio si aggiunge descrivendolo in un file JSON,
@@ -68,14 +68,15 @@ Per tornare indietro si ricarica la copia del punto 2, tranne le cartelle dei da
 | `.htaccess` in `app/` e nella cartella dei dati | impediscono di leggere quei file dal web |
 | immagini aggiunte in `assets/dist/img/` | testate delle schede |
 
-Logo, favicon, template e CSS modificati a mano vengono invece sovrascritti: vanno
-rimessi dalla copia.
+Logo, favicon, template, CSS e `.htaccess` principale modificati a mano vengono
+invece sovrascritti: vanno rimessi dalla copia.
 
 ## Com'è fatto
 
 | File | Cosa fa |
 |---|---|
 | `index.php` | controlla la richiesta e sceglie il template |
+| `.htaccess` | requisiti AGID: niente elenco delle cartelle, niente TRACE e TRACK |
 | `app/config/config.php` | nome, contatti, link, cartella e ora della cache |
 | `app/config/services.json` | servizi, dataset, filtri, testi |
 | `app/templates/` | HTML delle pagine (Twig) |
@@ -219,7 +220,7 @@ Sono tutte comprese nello zip della release: sul server non si installa nulla.
 
 | Libreria | Versione | Licenza | Dove |
 |---|---|---|---|
-| [Bootstrap Italia](https://italia.github.io/bootstrap-italia/) | 2.17.5 | BSD-3-Clause | `assets/dist/` (`css`, `js`, `svg`) |
+| [Bootstrap Italia](https://italia.github.io/bootstrap-italia/) | 2.18.3 | BSD-3-Clause | `assets/dist/` (`css`, `js`, `svg`) |
 | [Leaflet](https://leafletjs.com/) | 1.9.4 | BSD-2-Clause | `assets/dist/leaflet/` |
 | [htmx](https://htmx.org/) | 2.0.11 | 0BSD | `assets/dist/js/` |
 | [Twig](https://twig.symfony.com/) | 3.32.1 | BSD-3-Clause | `app/vendor/` |
