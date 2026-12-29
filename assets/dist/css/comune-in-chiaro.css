@@ -312,6 +312,24 @@ a.read-more {
 .btn-primary {
     --bs-btn-bg: var(--bs-primary-custom) !important;
     --bs-btn-border-color: var(--bs-primary-custom) !important;
+    --bs-btn-disabled-bg: var(--bs-primary-custom);
+    --bs-btn-disabled-border-color: var(--bs-primary-custom);
+}
+
+.btn-primary:hover,
+.btn-primary:active {
+    background-color: var(--bs-primary-hover-custom) !important;
+    border-color: var(--bs-primary-hover-custom) !important;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:active {
+    color: var(--bs-primary-hover-custom) !important;
+}
+
+/* Le frecce del calendario devono restare visibili sullo sfondo grigio */
+.btn-outline-secondary:hover .icon {
+    fill: var(--bs-white) !important;
 }
 
 .btn-outline-primary {
