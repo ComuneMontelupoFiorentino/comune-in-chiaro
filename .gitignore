@@ -1,2 +1,8 @@
-# Statistiche di accesso: generate dal server, mai versionate
-/data/*.jsonl
+# Configurazione e dati di questa installazione
+/app/config/config.php
+/app/config/services.json
+/app/cache/*
+!/app/cache/leggimi.txt
+
+# Librerie PHP: si scaricano con Composer e sono gia' incluse nello zip delle release
+/app/vendor/

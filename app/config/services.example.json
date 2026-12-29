@@ -1,0 +1,193 @@
+[
+  {
+    "id": "cerca-interventi",
+    "type": "service",
+    "title": "Cerca Interventi",
+    "desc": "Esempio di servizio con calendario.",
+    "link": "?service=cerca-interventi",
+    "new": true,
+    "tags": [
+      "Interventi",
+      "Esempio"
+    ],
+    "template": "calendario",
+    "alert": {
+      "typeAlert": "warning",
+      "text": "Messaggio di esempio.",
+      "map": {
+        "alias": "aree",
+        "label": "Vedi aree nella mappa",
+        "title": "Aree"
+      }
+    },
+    "intro": [
+      "Testo che si apre con il pulsante (i).",
+      "Ogni frase tra virgolette è un paragrafo."
+    ],
+    "calendar": "interventi",
+    "filters": [
+      {
+        "field": "work-family",
+        "param": "categoria",
+        "label": "Categoria",
+        "all": "Tutte"
+      },
+      {
+        "field": "work-type",
+        "param": "intervento",
+        "label": "Interventi",
+        "all": "Tutti"
+      },
+      {
+        "field": "location",
+        "param": "zona",
+        "label": "Frazione/località",
+        "all": "Tutte"
+      },
+      {
+        "field": "fk",
+        "param": "via",
+        "label": "Cerca una via o un'area",
+        "search": true,
+        "map": {
+          "alias": "zone",
+          "field": "place",
+          "label": "Cerca sulla mappa",
+          "title": "Cerca nella mappa"
+        }
+      }
+    ],
+    "card": {
+      "title": "fk",
+      "badge": "status",
+      "done": "Eseguito",
+      "fields": [
+        {
+          "field": "work-type",
+          "label": "Intervento",
+          "icon": "it-tool"
+        },
+        {
+          "field": "type-plan",
+          "label": "Programmazione",
+          "icon": "it-calendar"
+        },
+        {
+          "field": "date-add-plan",
+          "label": "Data pianificazione",
+          "icon": "it-clock",
+          "date": true
+        }
+      ]
+    },
+    "points": {
+      "alias": "oggetti",
+      "field": "fk",
+      "type": [
+        "work_type",
+        "work-type"
+      ]
+    },
+    "datasets": [
+      {
+        "nameDataset": "Interventi",
+        "alias": "interventi",
+        "url": "https://dati.esempio-ente.it/dataset/interventi",
+        "fetch": "https://dati.esempio-ente.it/dataset/interventi/download/interventi.json"
+      },
+      {
+        "nameDataset": "Oggetti",
+        "alias": "oggetti",
+        "url": "https://dati.esempio-ente.it/dataset/oggetti",
+        "fetch": "https://dati.esempio-ente.it/dataset/oggetti/download/oggetti.json",
+        "key": "fk"
+      },
+      {
+        "nameDataset": "Zone",
+        "alias": "zone",
+        "url": "https://dati.esempio-ente.it/dataset/zone",
+        "fetch": "https://dati.esempio-ente.it/dataset/zone/download/zone.geojson",
+        "map": true
+      },
+      {
+        "nameDataset": "Aree",
+        "alias": "aree",
+        "url": "https://dati.esempio-ente.it/dataset/aree",
+        "fetch": "https://dati.esempio-ente.it/dataset/aree/download/aree.geojson",
+        "map": true
+      }
+    ]
+  },
+  {
+    "id": "scheda-esempio",
+    "type": "sheet",
+    "template": "scheda",
+    "title": "",
+    "desc": "Esempio di scheda di un oggetto",
+    "hero": "assets/dist/img/sheet/hero/default.svg",
+    "alert": {
+      "typeAlert": "success",
+      "text": "Messaggio di esempio."
+    },
+    "titleDataset": "stato",
+    "titleField": "id",
+    "category": {
+      "alias": "categoria",
+      "field": "categoria"
+    },
+    "lastUpdate": {
+      "alias": "stato",
+      "field": "ultimo_aggiornamento"
+    },
+    "datasets": [
+      {
+        "nameDataset": "Stato",
+        "alias": "stato",
+        "url": "https://dati.esempio-ente.it/dataset/stato",
+        "fetch": "https://dati.esempio-ente.it/dataset/stato/download/stato.json",
+        "key": "id"
+      },
+      {
+        "nameDataset": "Localizzazione",
+        "alias": "localizzazione",
+        "url": "https://dati.esempio-ente.it/dataset/localizzazione",
+        "fetch": "https://dati.esempio-ente.it/dataset/localizzazione/download/localizzazione.json",
+        "key": "id",
+        "is_infoGroup": true,
+        "infoGroupPosition": 3
+      },
+      {
+        "nameDataset": "Caratteristiche",
+        "alias": "caratteristiche",
+        "url": "https://dati.esempio-ente.it/dataset/caratteristiche",
+        "fetch": "https://dati.esempio-ente.it/dataset/caratteristiche/download/caratteristiche.json",
+        "key": "id",
+        "is_infoGroup": true,
+        "infoGroupPosition": 1
+      },
+      {
+        "nameDataset": "Categoria",
+        "alias": "categoria",
+        "url": "https://dati.esempio-ente.it/dataset/categoria",
+        "fetch": "https://dati.esempio-ente.it/dataset/categoria/download/categoria.json",
+        "key": "id"
+      },
+      {
+        "nameDataset": "Segnalazioni",
+        "alias": "segnalazioni",
+        "url": "https://dati.esempio-ente.it/dataset/segnalazioni",
+        "fetch": "https://dati.esempio-ente.it/dataset/segnalazioni/download/segnalazioni.json",
+        "key": "valore_localizzazione",
+        "list": {
+          "title": "Segnalazioni",
+          "columns": {
+            "id": "#",
+            "tema": "Tema",
+            "stato": "Stato"
+          },
+          "empty": "Nessuna segnalazione presente"
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,91 @@
+{% extends 'base.twig' %}
+{% set titolo = (pagina.title ~ ' #' ~ dati[pagina.titleDataset][0][pagina.titleField])|trim %}
+{% set aggiornato = dati[pagina.lastUpdate.alias][0][pagina.lastUpdate.field] ?? '' %}
+{% block titolo %}{{ titolo }}{% endblock %}
+
+{% block contenuto %}
+<section class="py-4" id="main-content">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-10">
+
+        {% if pagina.alert is defined %}
+        <div class="alert alert-{{ pagina.alert.typeAlert }}" role="alert">{{ pagina.alert.text }}</div>
+        {% endif %}
+        {% if aggiornato %}
+        <p class="text-muted small mb-3 text-end">Ultimo aggiornamento {{ include('data.twig', {data: aggiornato}) }}</p>
+        {% endif %}
+
+        <section class="it-hero-wrapper it-dark it-overlay it-bottom-overlapping-content">
+          <div class="img-responsive-wrapper"><div class="img-responsive"><div class="img-wrapper">
+            <img src="{{ config.base ~ pagina.hero }}" alt="">
+          </div></div></div>
+          <div class="container"><div class="row"><div class="col-12">
+            <div class="it-hero-text-wrapper bg-dark">
+              <span class="it-category">{{ dati[pagina.category.alias][0][pagina.category.field] ?? '' }}</span>
+              <h1 class="h2">{{ titolo }}</h1>
+              <p>{{ pagina.desc }}</p>
+            </div>
+          </div></div></div>
+        </section>
+
+        {# Riquadri: i dataset con is_infoGroup #}
+        <div class="container" id="infoGroup"><div class="row"><div class="col-12">
+          <div class="it-carousel-wrapper splide it-carousel-landscape-abstract-three-cols-arrow-visible" data-bs-carousel-splide data-splide='{"height":"auto"}'>
+            <div class="splide__track"><ul class="splide__list ul-carousel-costum">
+              {% for ds in pagina.datasets|filter(d => d.is_infoGroup ?? false)|sort((a, b) => a.infoGroupPosition <=> b.infoGroupPosition) %}
+              {% set record = dati[ds.alias][0] ?? null %}
+              <li class="splide__slide lined_slide"><div class="it-single-slide-wrapper h-100 h-100-costum p-2">
+                <article class="it-card it-card-height-full rounded shadow-sm border px-4 py-3">
+                  <h2 class="it-card-title h3">{{ ds.nameDataset }}</h2>
+                  <div class="it-card-body"><table class="table"><tbody>
+                    {% if record %}
+                      {# "fields" facoltativo in services.json: {"campo": "Etichetta"} #}
+                      {% for campo, etichetta in ds.fields ?? record|map((v, k) => k|replace({'_': ' '})|upper)|filter((v, k) => k != 'id') %}
+                      <tr><th scope="row">{{ etichetta }}</th><td>{{ record[campo] ?? 'ND' }}</td></tr>
+                      {% endfor %}
+                    {% else %}
+                      <tr><td colspan="2">Dato non disponibile</td></tr>
+                    {% endif %}
+                  </tbody></table></div>
+                </article>
+              </div></li>
+              {% endfor %}
+            </ul></div>
+          </div>
+        </div></div></div>
+
+        {# Elenchi a scomparsa: i dataset con "list" #}
+        <div class="container"><div class="row justify-content-center"><div class="col-12 col-lg-10 pt-5">
+          <div class="accordion">
+            {% for ds in pagina.datasets|filter(d => d.list is defined) %}
+            <div class="accordion-item">
+              <h2 class="accordion-header" id="titolo-{{ ds.alias }}">
+                <button class="accordion-button collapsed according-sheet-costum" type="button" data-bs-toggle="collapse" data-bs-target="#elenco-{{ ds.alias }}" aria-expanded="false" aria-controls="elenco-{{ ds.alias }}">{{ ds.list.title }}</button>
+              </h2>
+              <div id="elenco-{{ ds.alias }}" class="accordion-collapse collapse" role="region" aria-labelledby="titolo-{{ ds.alias }}">
+                <div class="accordion-body">
+                  {% if dati[ds.alias] is null %}Dato non disponibile
+                  {% elseif dati[ds.alias] is empty %}{{ ds.list.empty }}
+                  {% else %}
+                  <table class="table">
+                    <thead><tr>{% for etichetta in ds.list.columns %}<th scope="col">{{ etichetta }}</th>{% endfor %}</tr></thead>
+                    <tbody>{% for riga in dati[ds.alias] %}<tr>{% for campo in ds.list.columns|keys %}<td>{{ riga[campo] ?? 'ND' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+                  </table>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div></div></div>
+
+      </div>
+    </div>
+  </div>
+</section>
+{{ include('note_dati.twig') }}
+{% if config.url_segnalazioni ?? '' %}{{ include('segnala.twig') }}{% endif %}
+{% endblock %}
+
+{% block script %}<script src="segnala.js" defer></script>{% endblock %}

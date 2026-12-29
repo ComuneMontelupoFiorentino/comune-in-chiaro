@@ -1,0 +1,30 @@
+# Quando si pubblica una release, allega lo zip pronto da caricare sul server
+# (con le librerie PHP gia' dentro).
+name: Zip della release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Librerie PHP
+        run: composer install --working-dir=app --no-dev --optimize-autoloader --no-interaction
+      - name: Zip
+        run: |
+          mkdir build
+          git archive --prefix=comune-in-chiaro/ HEAD | tar x -C build
+          rm -r build/comune-in-chiaro/.github
+          cp -r app/vendor build/comune-in-chiaro/app/
+          cd build && zip -qr "../comune-in-chiaro-$TAG.zip" comune-in-chiaro
+      - name: Allega alla release
+        run: gh release upload "$TAG" "comune-in-chiaro-$TAG.zip" --clobber

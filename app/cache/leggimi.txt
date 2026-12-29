@@ -1,0 +1,1 @@
+Cartella scritta da PHP: si puo' svuotare in ogni momento.
