@@ -6,5 +6,10 @@
 /app/cache/*
 !/app/cache/leggimi.txt
 
+# Dati e immagini di questa installazione
+/data/
+/assets/dist/img/sheet/hero/*
+!/assets/dist/img/sheet/hero/default.svg
+
 # Librerie PHP: si scaricano con Composer e sono gia' incluse nello zip delle release
 /app/vendor/
