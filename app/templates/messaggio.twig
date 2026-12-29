@@ -1,11 +1,11 @@
 {% extends 'base.twig' %}
 {% block titolo %}{{ titolo }}{% endblock %}
 {% block contenuto %}
-<section class="py-5" id="main-content">
+<main class="py-5" id="main-content">
     <div class="container">
         <h1>{{ titolo }}</h1>
         <p>{{ testo }}</p>
         <p><a href="{{ config.base }}">Torna alla home</a></p>
     </div>
-</section>
+</main>
 {% endblock %}

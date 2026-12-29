@@ -1,11 +1,5 @@
-/* =====================================================================
-   FOGLIO DI STILE — VERSIONE OTTIMIZZATA
-   • Selettori .icon duplicati (x3) uniti in uno solo
-   • Dichiarazione duplicata in .btn-primary rimossa
-   • Colori ripetuti (#a61c20, white, #ffffff, #fff) sostituiti con le
-     variabili gia' presenti in :root
-   • Comportamento visivo IDENTICO all'originale
-   ===================================================================== */
+/* Stile di Comune in Chiaro, sopra Bootstrap Italia. Le regole usate da un solo
+   template sono nella sezione con il suo nome o in fondo al file. */
 
 :root {
     /* --- COLORI PRINCIPALI --- */
@@ -13,32 +7,21 @@
     --bs-primary-hover-custom: #6d1216;
     --bs-primary-dark-custom: #571114;
     --bs-secondary-custom: rgb(93, 112, 131);
-    --bs-accent-blue: #007bff;
-    --bs-danger-custom: #cc334c;
 
     /* --- TONI NEUTRI / SFONDI --- */
     --bs-bg-light-custom: #f0f4f7;
     --bs-bg-dark-custom: #202a2e;
-    --bs-bg-darker-custom: #111;
     --bs-white: #fff;
     --bs-white-transparent: rgba(255, 255, 255, 0.1);
-    --bs-white-semi-transparent: rgba(255, 255, 255, 0.7);
     --bs-white-text-muted: #ffffffb3;
     --bs-white-icon-muted: #fff9;
     --bs-black: #000;
-    --bs-gray-custom: gray;
-    --bs-border-light-gray: #ccc;
 
     /* --- OMBRE & EFFETTI --- */
     --bs-box-shadow-card: rgba(99, 99, 99, 0.2) 0px 2px 8px 0px;
-    --bs-box-shadow-hover: 0 5px 15px rgba(0, 0, 0, 0.1);
-    --bs-box-shadow-window: 0 20px 40px rgba(0, 0, 0, 0.4);
     --bs-border-card-custom: rgba(99, 99, 99, 0.2);
 
     --bs-border-white-alpha: rgba(255, 255, 255, .15);
-
-    /* --- ANIMAZIONI & TRANSIZIONI --- */
-    --bs-transition-fast: transform 0.2s;
 
     /* --- TEMA BOOTSTRAP --- */
     --bs-primary: #a61c20;
@@ -49,10 +32,8 @@
     --bs-link-hover-color: rgb(168, 33, 37);
 
     /* --- DATI --- */
-    --bs-label-dark: #073061;
     --bs-label-light: #494949;
 }
-
 
 /* =====================================================================
    ELEMENTI BASE
@@ -83,8 +64,6 @@ blockquote {
     color: #00445f !important;
 }
 
-/* ICONE — i tre blocchi .icon dell'originale sono qui unificati.
-   La cascata produceva: inline-flex + 32x32 + overflow visible. */
 .icon {
     display: inline-flex;
     align-items: center;
@@ -105,11 +84,6 @@ blockquote {
     height: 32px;
     vertical-align: middle;
     fill: var(--bs-secondary-custom);
-}
-
-.icon.icon-xs {
-    width: 16px;
-    height: 16px;
 }
 
 /* =====================================================================
@@ -156,18 +130,6 @@ blockquote {
     fill: var(--bs-black);
 }
 
-.custom-header-title {
-    color: var(--bs-black);
-}
-
-.custom-header-title-small {
-    color: var(--bs-gray-custom);
-}
-
-.custom-div-brand {
-    padding-right: 4px !important;
-}
-
 .it-brand-title-custom {
     display: flex;
     align-items: center;
@@ -190,40 +152,12 @@ blockquote {
     height: 32px;
 }
 
-header-block-brand {
-	color: var(--bs-primary-custom);
-}
-
 .it-header-slim-wrapper .it-header-slim-wrapper-content .navbar-brand {
   color: var(--bs-primary-hover-custom) !important;
 }
 
 .it-header-center-wrapper .it-header-center-content-wrapper .it-brand-wrapper a {
   color: var(--bs-primary-custom);
-}
-
-
-#page-main {
-  position: relative; /* contesto per l'overlay assoluto */
-  min-height: 60vh;   /* evita che sia troppo basso mentre � vuoto */
-}
-
-.page-loader-overlay {
-  position: fixed;        /* Garantisce la copertura rispetto alla finestra, non al genitore */
-  top: 0;
-  left: 0;
-  width: 100vw;           /* Oppure inset: 0 */
-  height: 100vh;
-  z-index: 9999;          /* Sopra a qualsiasi altro elemento della pagina */
-  background: #fff;
-  
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.page-loader-overlay:empty {
-  display: none;       /* quando JS lo svuota, sparisce e non blocca i click */
 }
 
 /* =====================================================================
@@ -243,14 +177,6 @@ header-block-brand {
     background: linear-gradient(105deg, var(--bs-primary-custom), var(--bs-primary-dark-custom));
 }
 
-.hero-section-home {
-    position: relative;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    background: linear-gradient(105deg, var(--bs-primary-custom), var(--bs-primary-dark-custom));
-}
-
 .hero-section .container {
     position: relative;
     z-index: 2;
@@ -264,7 +190,6 @@ header-block-brand {
     color: var(--bs-white);
 }
 
-.hero-actions,
 .version-badge {
     align-items: center;
     gap: .25rem;
@@ -300,51 +225,6 @@ header-block-brand {
     background-color: var(--bs-white) !important;
 }
 
-/* Linee animate dello sfondo hero */
-.hero-lines {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-    opacity: .95;
-}
-
-.hero-lines svg {
-    width: 100%;
-    height: 100%;
-}
-
-.tech-line {
-    fill: none;
-    stroke: var(--bs-white);
-    stroke-width: 1.8;
-    opacity: .22;
-    stroke-linecap: round;
-    stroke-dasharray: 8 14;
-    filter: url(#glow);
-    animation: flowLine 18s linear infinite;
-}
-
-.line-main {
-    stroke-width: 2.8;
-    opacity: .45;
-}
-
-#flow2 { animation-duration: 24s; }
-#flow3 { animation-duration: 30s; }
-
-.data-dot {
-    fill: var(--bs-white);
-    filter: url(#glow);
-    opacity: 1;
-}
-
-svg filter feGaussianBlur {
-    color-interpolation-filters: sRGB;
-}
-
-
 .it-hero-wrapper .it-hero-text-wrapper p {
   font-family: var(--bs-body-font-family) !important;
 }
@@ -366,7 +246,7 @@ svg filter feGaussianBlur {
 .it-carousel-wrapper.it-carousel-landscape-abstract-three-cols-arrow-visible .splide__arrows .splide__arrow {
      background: hsl(210.6, 32.9%, 28%);
      border-radius: 50%;
-} 
+}
 .it-carousel-wrapper .splide__track {
      padding-top: 0px;
 }
@@ -387,40 +267,9 @@ svg filter feGaussianBlur {
 /* =====================================================================
    CARD & COMPONENTI
    ===================================================================== */
-.card-service {
-    transition: var(--bs-transition-fast);
-    border-bottom: 4px solid var(--bs-secondary-custom) !important;
-}
-
-.card-service:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--bs-box-shadow-hover);
-}
 
 .card.card-bg {
     margin-left: 0;
-}
-
-.custom-h2-symbol {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-}
-
-.custom-badge-key-word {
-    background-color: var(--bs-primary-custom);
-    border-radius: 50px;
-    padding: 10px;
-    color: var(--bs-white);
-    font-size: 10px;
-}
-
-.custom-icon-locate {
-    color: var(--bs-white);
-}
-
-.custom-icon-locate .icon {
-    fill: currentColor !important;
 }
 
 .icon-primary {
@@ -456,21 +305,9 @@ a.read-more {
     color: var(--bs-primary-custom);
 }
 
-.bg-primary-rating-custom {
-    padding: 50px;
-}
-
-
 /* =====================================================================
    PULSANTI
    ===================================================================== */
-.custom-buttom {
-    background-color: var(--bs-primary-custom);
-}
-
-.custom-buttom:hover {
-    background-color: var(--bs-primary-hover-custom);
-}
 
 .btn-primary {
     --bs-btn-bg: var(--bs-primary-custom) !important;
@@ -511,10 +348,6 @@ a.read-more {
     border: 1px solid var(--bs-primary-hover-custom);
 }
 
-.btn-reset-filter {
-    padding: 5px 10px !important;
-}
-
 .btn-calendar-costum {
     color: #18556e !important;
     font-weight: 400;
@@ -524,7 +357,6 @@ a.read-more {
   fill: white;
 }
 
-
 /* =====================================================================
    NAVBAR / LINK ATTIVI
    ===================================================================== */
@@ -532,25 +364,6 @@ a.read-more {
     color: var(--bs-white);
     text-decoration: underline;
 }
-
-.disable-animation {
-    position: absolute;
-    z-index: 2;
-    bottom: 0;
-    right: 0;
-    color: var(--bs-white) !important;
-    padding: 50px;
-}
-
-.disable-animation-btn {
-    color: var(--bs-white);
-}
-
-.disable-animation-btn:hover {
-    color: var(--bs-white);
-    text-decoration: none;
-}
-
 
 /* =====================================================================
    ACCORDION & CALLOUT
@@ -598,7 +411,7 @@ a.read-more {
 
 .according-sheet-costum {
     color: hsl(210.6, 32.9%, 28%) !important;
-}  
+}
 
 /* =====================================================================
    TABLE
@@ -606,8 +419,7 @@ a.read-more {
 .table {
     --bs-table-color: hsl(210.6, 32.9%, 28%);
     font-family: "Roboto Mono",monospace;
-} 
-
+}
 
 /* =====================================================================
    BLOCKQUOTE / RISULTATI / TESTATE
@@ -615,10 +427,6 @@ a.read-more {
 .title-medium-2-semi-bold {
     font-weight: 600;
     font-size: 1.25rem;
-}
-
-.id-obj-custom {
-    font-weight: 200 !important;
 }
 
 .head-title-costum {
@@ -635,10 +443,6 @@ a.read-more {
     background-color: var(--bs-primary-custom);
 }
 
-.field-label-costum {
-    color: var(--bs-label-dark);
-}
-
 .field-data-costum {
     color: var(--bs-label-light);
 }
@@ -647,72 +451,6 @@ a.read-more {
     fill: var(--bs-black) !important;
 }
 
-blockquote.blockquote-card,
-.blockquote.blockquote-card {
-    box-shadow: none;
-}
-
-.bg-dark .blockquote-footer {
-    color: hsl(0, 0%, 79.6%);
-}
-
-
-/* =====================================================================
-   SCANNER QR
-   ===================================================================== */
-#qr-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.85);
-    z-index: 9999;
-    align-items: center;
-    justify-content: center;
-}
-
-#qr-window {
-    background: var(--bs-white);
-    width: 90%;
-    max-width: 480px;
-    padding: 25px;
-    border-radius: 15px;
-    text-align: center;
-    box-shadow: var(--bs-box-shadow-window);
-}
-
-#qr-reader button {
-    background-color: var(--bs-accent-blue) !important;
-    color: var(--bs-white) !important;
-    border: none !important;
-    padding: 12px 24px !important;
-    border-radius: 8px !important;
-    cursor: pointer;
-    font-weight: 600;
-    margin: 10px 5px !important;
-}
-
-#qr-reader select {
-    padding: 8px;
-    border-radius: 5px;
-    border: 1px solid var(--bs-border-light-gray);
-}
-
-#qr-reader img[alt="Info icon"],
-#qr-reader a {
-    display: none !important;
-}
-
-#stop-scan {
-    border: none !important;
-    padding: 12px 24px !important;
-    border-radius: 8px !important;
-    background-color: var(--bs-danger-custom) !important;
-}
-
-
 /* =====================================================================
    FOOTER
    ===================================================================== */
@@ -720,26 +458,10 @@ blockquote.blockquote-card,
     background-color: var(--bs-bg-dark-custom);
 }
 
-.custom-sub-footer {
-    background-color: var(--bs-bg-darker-custom);
-}
-
-.it-footer .footer-heading-title {
-    font-size: .875rem;
-    font-weight: 700;
-    line-height: 1.5;
-    text-transform: uppercase;
-}
-
-
 /* =====================================================================
    ANIMAZIONI
    ===================================================================== */
-.fade-in-down-slow {
-    opacity: 0;
-    transform: translateY(-40px);
-    animation: fadeInDown 0.8s ease-out forwards;
-}
+
 .fade-in {
     opacity: 0;
     transform: translateY(20px);
@@ -750,31 +472,11 @@ blockquote.blockquote-card,
     transform: translateX(50px);
     animation: fadeInRight 0.8s ease forwards;
 }
-.fade-in-left {
-    opacity: 0;
-    transform: translateX(-50px);
-    animation: fadeInLeft 0.8s ease forwards;
-}
+
 .delay-1 { animation-delay: 0.1s; }
 .delay-2 { animation-delay: 0.2s; }
-.delay-3 { animation-delay: 0.3s; }
-.delay-4 { animation-delay: 0.4s; }
 
-/* ---- GATING per le pagine con service-renderer.js -----------------------
-   Se e' presente lo script, appena parte mette html.js-gate: qui sospendiamo
-   l'animazione finche' anche html.is-ready non arriva (a spinner nascosto).
-   Le pagine statiche non hanno mai .js-gate -> nessuna di queste regole si
-   applica -> comportamento originale, invariato. */
-html.js-gate .fade-in-down-slow,
-html.js-gate .fade-in,
-html.js-gate .fade-in-right,
-html.js-gate .fade-in-left {
-    animation: none;
-}
-html.js-gate.is-ready .fade-in-down-slow { animation: fadeInDown 0.8s ease-out forwards; }
-html.js-gate.is-ready .fade-in            { animation: fadeIn 0.6s ease-out forwards; }
-html.js-gate.is-ready .fade-in-right       { animation: fadeInRight 0.8s ease forwards; }
-html.js-gate.is-ready .fade-in-left        { animation: fadeInLeft 0.8s ease forwards; }
+.delay-4 { animation-delay: 0.4s; }
 
 @keyframes fadeIn {
     to { opacity: 1; transform: translateY(0); }
@@ -784,46 +486,16 @@ html.js-gate.is-ready .fade-in-left        { animation: fadeInLeft 0.8s ease for
     to { opacity: 1; transform: translateX(0); }
 }
 
-@keyframes fadeInLeft {
-    to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes flowLine {
-    from { stroke-dashoffset: 0; }
-    to { stroke-dashoffset: -400; }
-}
-
-
 /* =====================================================================
    MEDIA QUERIES
    ===================================================================== */
 @media (min-width: 576px) {
-    /* NB: questa regola viene sovrascritta dal valore base .875rem
-       (stessa specificita', dichiarato dopo). Vedi nota nel riepilogo. */
-    .it-footer .footer-heading-title {
-        font-size: .7777777778rem;
-    }
-
-    /* NB: idem, sovrascritta dal base 1.25rem */
     .title-medium-2-semi-bold {
         font-size: 1.3333333333rem;
     }
-
-    .id-obj-custom {
-        font-size: 2.5rem !important;
-    }
 }
 
-@media (min-width: 768px) {
-    .it-footer .footer-heading-title {
-        margin-bottom: .889rem;
-        padding-bottom: .889rem;
-        border-bottom: 1px solid hsla(0, 0%, 100%, .5);
-    }
-}
 @media (min-width: 992px) {
-
-    .navbar-collapse,
     .it-header-navbar-wrapper {
         background-color: #fff;
         padding: 5px;
@@ -842,7 +514,6 @@ html.js-gate.is-ready .fade-in-left        { animation: fadeInLeft 0.8s ease for
 }
 
 @media (max-width: 991.98px) {
-
     .it-header-navbar-wrapper.theme-dark-mobile .navbar .navbar-collapsable .menu-wrapper {
         background: var(--bs-white);
     }
@@ -867,27 +538,6 @@ html.js-gate.is-ready .fade-in-left        { animation: fadeInLeft 0.8s ease for
   z-index: 999;
 }
 
-.calendar-day {
-    min-height: 90px; /* Altezza minima per contenere eventuali scritte di eventi */
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-.day-number {
-    font-size: 1.1rem;
-    align-self: flex-end; /* Numero in alto a destra nel quadratino */
-}
-
-.calendar-event .badge {
-    font-size: 0.75rem;
-    padding: 4px 6px;
-    white-space: normal;
-    text-align: left;
-    display: block;
-}
-
 #calendarBody td {
     position: relative;
     padding-bottom: 14px;   /* spazio per il pallino sotto */
@@ -903,50 +553,17 @@ html.js-gate.is-ready .fade-in-left        { animation: fadeInLeft 0.8s ease for
     border-radius: 50%;
 }
 
-.dot-empty {
-    background-color: #c5c5c5;
-}
-
-.calendar-dot.dot-planned { 
+.calendar-dot.dot-planned {
     background-color: var(--bs-primary-custom);
 }
 
-.calendar-dot.dot-empty { 
-    background-color: rgba(0, 0, 0, 0); 
+/* Giorno scelto: serve un contrasto di almeno 4,5:1 sullo sfondo rosa */
+.btn-calendar-costum[aria-current] {
+    color: var(--bs-black) !important;
 }
 
 .today-cell-costum {
     background-color: lavender !important;
-}
-
-/* --- Loader: macchina a stati (comune) --- */
-[data-loader] [data-loader-items],
-[data-loader] .loader-empty,
-[data-loader] .loader-error { display: none; }
-
-[data-loader][data-state="loading"] [data-loader-items],
-[data-loader][data-state="ready"]   [data-loader-items] { display: flex; flex-wrap: wrap; }
-
-[data-loader][data-state="empty"] .loader-empty { display: block; }
-[data-loader][data-state="error"] .loader-error { display: block; }
-
-/* === comune: in custom.css === */
-.skeleton {
-  position: relative;
-  overflow: hidden;
-  background-color: #e9ecef;
-  border-radius: 4px;
-}
-.skeleton::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent);
-  animation: skeleton-shimmer 1.4s infinite;
-}
-@keyframes skeleton-shimmer {
-  100% { transform: translateX(100%); }
 }
 
 .calendar-dot-legend {
@@ -954,54 +571,25 @@ html.js-gate.is-ready .fade-in-left        { animation: fadeInLeft 0.8s ease for
     position: static !important;
     display: block !important;
     transform: translateX(0%) !important;
-} 
-
-.ledend-container-costum {
-    padding: 5px;
-    margin-top: 20px;
-} 
-
-.scan-reader-container-costum {
-    display: flex;
-    justify-content: center;
-}  
+}
 
 a.read-more .icon {
     fill: var(--bs-primary-custom);
-} 
-
-#reader {
-    width: 100%;
-    max-width: 500px;
 }
-
-.card-form-costum {
-    background-color: #ebeef0;
-} 
 
 .tags-costum {
     position: absolute;
     bottom: 24px;
-} 
+}
 
 .text-muted-costum {
     color: #00445f !important;
-} 
+}
 
 .read-more-costum {
     font-weight: bold;
     letter-spacing: .9px;
-} 
-
-.title-card-costum {
-    font-size: 20px;
-} 
-
-/* Stile per nascondere i tag extra inizialmente */
-.badge-tag.is-hidden {
-  display: none !important;
 }
-
 
 /* Contenitore dei tag */
 .tags-costum {
@@ -1021,23 +609,12 @@ a.read-more .icon {
   white-space: nowrap;
 }
 
-/* Badge +X cliccabile */
-.badge-more {
-  background-color: #e2e8f0;
-  color: #00445f;
-  font-weight: bold;
-  cursor: pointer;
-}
-.badge-more:hover {
-  background-color: #cbd5e1; /* Feedback visivo al passaggio del mouse */
-}
-
 .it-header-wrapper .search-link {
     width: 3rem;
     height: 3rem;
-    aspect-ratio: 1 / 1;    
-    flex-shrink: 0;         
-    border-radius: 50%;     
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    border-radius: 50%;
     background: var(--bs-primary-custom);
     display: flex;
     justify-content: center;
@@ -1050,13 +627,6 @@ a.read-more .icon {
 }
 .span-list-costum {
     display: contents !important;
-} 
-
-mark.search-hl {
-    background: #ffd000;
-    color: inherit;
-    padding: 0 .1em;
-    border-radius: 2px;
 }
 
 .bg-costum {
@@ -1065,12 +635,7 @@ mark.search-hl {
     padding: 0 0.8rem;
     border-radius: 100rem;
     font-size: .9rem;
-} 
+}
 .img-brand {
     width: 48px !important;
-} 
-
-.mw-locked {
-    opacity: .5;
-    cursor: not-allowed;
 }

@@ -4,7 +4,7 @@
 {% block titolo %}{{ titolo }}{% endblock %}
 
 {% block contenuto %}
-<section class="py-4" id="main-content">
+<main class="py-4" id="main-content">
   <div class="container">
     <div class="row justify-content-center">
       <div class="col-12 col-lg-10">
@@ -83,7 +83,7 @@
       </div>
     </div>
   </div>
-</section>
+</main>
 {{ include('note_dati.twig') }}
 {% if config.url_segnalazioni ?? '' %}{{ include('segnala.twig') }}{% endif %}
 {% endblock %}
