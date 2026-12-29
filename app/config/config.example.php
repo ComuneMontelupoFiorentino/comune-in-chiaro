@@ -4,7 +4,7 @@
 return [
     'name_service'    => 'NOME SERVIZIO',
     'desc_service'    => 'Descrizione del servizio',
-    'version_service' => '2.0.0-beta.3',
+    'version_service' => '2.0.0',
     'ente'            => 'Nome Ente',
     'site_pa'         => 'https://www.esempio-ente.it/',
 
@@ -40,6 +40,7 @@ return [
     'siti_autorizzati' => ['https://www.esempio-ente.it'],
 
     // Statistiche: cartella scrivibile da PHP e non raggiungibile dal web ('' = spente).
+    // Qui va il percorso della cartella, non true: PHP la crea da solo alla prima visita.
     // Un file CSV al mese; quelli piu' vecchi di "statistiche_mesi" vengono eliminati.
     'statistiche'      => __DIR__ . '/../statistiche',
     'statistiche_mesi' => 12,

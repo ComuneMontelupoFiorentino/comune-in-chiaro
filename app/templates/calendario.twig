@@ -183,7 +183,7 @@
 {% if not incorporata %}
 {{ include('note_dati.twig') }}
 {% if config.url_segnalazioni ?? '' %}
-<section class="hero-search py-4"><div class="container"><div class="row justify-content-center"><div class="col-12 col-lg-6">
+<section class="hero-search py-4" aria-label="Problemi"><div class="container"><div class="row justify-content-center"><div class="col-12 col-lg-6">
     <div class="card w-100"><div class="card-body">
         <h2 class="title-medium-2-semi-bold mb-0">Problemi?</h2>
         <p class="mt-3 mb-0"><a href="{{ config.url_segnalazioni }}">{{ _self.icona(config.base, 'it-map-marker-circle', 'icon-primary') }} Segnala un disservizio</a></p>
