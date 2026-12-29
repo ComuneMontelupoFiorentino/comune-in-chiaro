@@ -6,6 +6,7 @@
 - `.htaccess` nella cartella principale: niente elenco delle cartelle, metodi TRACE e TRACK disattivati.
 - README: come aggiornare senza perdere configurazione e dati, elenco completo delle dipendenze.
 - Al passaggio del mouse le icone di link e frecce restano visibili e i pulsanti rossi restano rossi.
+- Accessibilità: più contrasto per la X di chiusura delle finestre e per i testi piccoli di "Cos'è", titoli dei link dell'intestazione corretti.
 - Tolta dalla pagina "Cos'è" la versione di Bootstrap Italia, che non era corretta.
 
 **Passare dalla 2.0.0:** sovrascrivere i file e mettere `2.0.1` in `version_service` di `config.php`.
