@@ -644,10 +644,6 @@ a.read-more .icon {
     border-width: 0;
     padding: 0;
 }
-.span-list-costum {
-    display: contents !important;
-}
-
 .bg-costum {
     text-transform: uppercase;
     font-weight: 700;
