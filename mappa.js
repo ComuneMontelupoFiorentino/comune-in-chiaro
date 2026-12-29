@@ -1,7 +1,7 @@
 // Mappa unica della pagina: ogni pulsante che la apre dice cosa mostrare.
 //   data-punti="[[lat, lon, etichetta], ...]"   punti gia' nella pagina
 //   data-geojson="indirizzo"                    zone da scaricare
-//   data-campo + data-link                      zone cliccabili: link + valore del campo
+//   data-campo + data-link + data-popup         zone cliccabili: link + valore del campo
 const finestra = document.getElementById('mappa');
 const area = document.getElementById('mappa-area');
 const stato = document.getElementById('mappa-stato');
@@ -17,7 +17,7 @@ function testo(contenuto, link) {
 }
 
 finestra?.addEventListener('shown.bs.modal', async (evento) => {
-  const { titolo, punti, geojson, campo, link, colore = '#0059b3' } = evento.relatedTarget.dataset;
+  const { titolo, punti, geojson, campo, link, popup, colore = '#0059b3' } = evento.relatedTarget.dataset;
   const questa = ++richiesta;
   document.getElementById('mappa-titolo').textContent = titolo;
   document.getElementById('mappa-aiuto').hidden = !campo;
@@ -47,7 +47,7 @@ finestra?.addEventListener('shown.bs.modal', async (evento) => {
         style: { color: colore, weight: 3, fillOpacity: 0.25 },
         onEachFeature: (zona, forma) => {
           const nome = zona.properties?.[campo];
-          if (nome) forma.bindPopup(testo(nome + ': vedi gli interventi', link + encodeURIComponent(nome)));
+          if (nome) forma.bindPopup(testo(`${nome}: ${popup}`, link + encodeURIComponent(nome)));
         },
       });
     } catch {

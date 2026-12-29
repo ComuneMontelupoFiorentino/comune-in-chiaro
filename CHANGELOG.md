@@ -1,5 +1,17 @@
 # Novità
 
+## 2.0.0-beta.2
+
+Il template `calendario` ora va bene per qualunque servizio, non solo per le manutenzioni.
+
+- Legge anche un normale elenco JSON o un GeoJSON: basta indicare il campo della data in `dateField`.
+- `points`, `filters`, `card.badge` e `card.fields` sono facoltativi.
+- La mappa del risultato compare da sola se i dati hanno `lat` e `lon`.
+- Testi generici, che si possono cambiare con `legend` e `filters[].map.popup`.
+- Al massimo 100 risultati per giorno, per non creare pagine troppo pesanti.
+
+**Passare dalla beta.1:** in `points` aggiungere `"label": ["category", "name_area"]` per avere le stesse etichette sulla mappa; `legend` e `popup` per gli stessi testi di prima.
+
 ## 2.0.0-beta.1
 
 Le pagine ora arrivano già compilate dal server: i dati li legge PHP, non più il browser.
@@ -17,6 +29,7 @@ Le pagine ora arrivano già compilate dal server: i dati li legge PHP, non più 
 - Incorporamento in altri siti (`embed=true`), lettore di QR code (`scan=true`) e statistiche di accesso: non sono ancora stati riportati in questa versione.
 
 ### Limiti noti
+Risolti nella 2.0.0-beta.2.
 - Il template `calendario` legge solo JSON nella forma `{"giorni": {"2026-11-05": {"interventi": [...]}}}`.
 - Nel template `calendario` la voce `points` è obbligatoria.
 - Alcuni testi del calendario parlano ancora di manutenzioni e interventi.

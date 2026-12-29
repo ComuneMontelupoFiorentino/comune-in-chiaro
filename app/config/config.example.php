@@ -4,7 +4,7 @@
 return [
     'name_service'    => 'NOME SERVIZIO',
     'desc_service'    => 'Descrizione del servizio',
-    'version_service' => '2.0.0-beta.1',
+    'version_service' => '2.0.0-beta.2',
     'ente'            => 'Nome Ente',
     'site_pa'         => 'https://www.esempio-ente.it/',
 

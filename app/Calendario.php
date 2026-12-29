@@ -4,19 +4,50 @@ declare(strict_types=1);
 /** Prepara i dati del template "calendario": filtri, mese da mostrare, risultati del giorno. */
 final class Calendario
 {
+    private const MAX_RISULTATI = 100; // mostrati per un giorno
     private const MESI = ['', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
         'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
 
-    /** Trasforma {"giorni": {"2026-11-05": {"interventi": [...]}}} in un elenco di record con "data". */
-    public static function record(array $json): array
+    /**
+     * Elenco di record, ognuno con "data" (AAAA-MM-GG). Accetta:
+     * - un elenco JSON o un GeoJSON, con la data nel campo $campoData;
+     * - dati divisi per giorno: {"giorni": {"2026-11-05": {"interventi": [...]}}}.
+     */
+    public static function record(array $json, ?string $campoData): array
     {
         $record = [];
-        foreach ($json['giorni'] ?? [] as $data => $giorno) {
-            foreach ($giorno['interventi'] ?? [] as $r) {
-                $record[] = $r + ['data' => $data];
+        if ($campoData === null) {
+            foreach ($json['giorni'] ?? [] as $data => $giorno) {
+                foreach ($giorno['interventi'] ?? [] as $r) {
+                    $record[] = ['data' => $data] + $r;
+                }
+            }
+            return $record;
+        }
+        foreach ($json['features'] ?? $json as $r) {
+            if (!is_array($r)) {
+                continue;
+            }
+            if (isset($json['features'])) {
+                $punto = ($r['geometry']['type'] ?? '') === 'Point' ? $r['geometry']['coordinates'] : null;
+                $r = $r['properties'] + ($punto ? ['lat' => $punto[1], 'lon' => $punto[0]] : []);
+            }
+            $data = self::data($r[$campoData] ?? '');
+            if ($data !== null) {
+                $record[] = ['data' => $data] + $r;
             }
         }
         return $record;
+    }
+
+    /** "2026-11-05 ..." oppure "05/11/2026 ..." => "2026-11-05"; null se non e' una data. */
+    private static function data(mixed $valore): ?string
+    {
+        if (!is_string($valore) || !preg_match('#^(?:(\d{4})-(\d\d)-(\d\d)|(\d\d)/(\d\d)/(\d{4}))#', $valore, $m)) {
+            return null;
+        }
+        [$anno, $mese, $giorno] = $m[1] !== '' ? [$m[1], $m[2], $m[3]] : [$m[6], $m[5], $m[4]];
+        return checkdate((int) $mese, (int) $giorno, (int) $anno) ? "$anno-$mese-$giorno" : null;
     }
 
     /** @param array<string, string> $scelte campo => valore scelto nei filtri */
@@ -46,7 +77,8 @@ final class Calendario
             'totale' => count($trovati),
             'opzioni' => self::opzioni($record, $scelte),
             'giorno' => $giorno,
-            'risultati' => $perGiorno[$giorno] ?? [],
+            'quanti' => count($perGiorno[$giorno] ?? []),
+            'risultati' => array_slice($perGiorno[$giorno] ?? [], 0, self::MAX_RISULTATI),
             'mese' => $mese,
             'titolo' => self::MESI[(int) substr($mese, 5)] . ' ' . substr($mese, 0, 4),
             'precedente' => $prima >= min($mesi) ? $prima : null,

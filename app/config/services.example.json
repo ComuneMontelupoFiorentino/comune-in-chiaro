@@ -25,6 +25,7 @@
       "Ogni frase tra virgolette è un paragrafo."
     ],
     "calendar": "interventi",
+    "legend": "Intervento presente",
     "filters": [
       {
         "field": "work-family",
@@ -53,7 +54,8 @@
           "alias": "zone",
           "field": "place",
           "label": "Cerca sulla mappa",
-          "title": "Cerca nella mappa"
+          "title": "Cerca nella mappa",
+          "popup": "vedi gli interventi"
         }
       }
     ],
@@ -86,6 +88,10 @@
       "type": [
         "work_type",
         "work-type"
+      ],
+      "label": [
+        "category",
+        "name_area"
       ]
     },
     "datasets": [
