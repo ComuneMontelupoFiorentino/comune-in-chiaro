@@ -109,7 +109,7 @@
             {% for m in [vista.precedente, null, vista.successivo] %}
             {% if loop.index == 2 %}<strong>{{ vista.titolo }}</strong>
             {% elseif m %}<a id="{{ loop.first ? 'mese-precedente' : 'mese-successivo' }}" class="btn btn-outline-secondary btn-sm" href="?{{ filtri|merge({mese: m})|url_encode }}#calendario" aria-label="{{ loop.first ? 'Mese precedente' : 'Mese successivo' }}">{{ _self.icona(config.base, loop.first ? 'it-chevron-left' : 'it-chevron-right', 'icon-secondary icon-sm') }}</a>
-            {% else %}<span class="px-4"></span>{% endif %}
+            {% else %}{# Nessun mese da quella parte: freccia spenta, non cliccabile #}<span class="btn btn-outline-secondary btn-sm disabled" aria-hidden="true">{{ _self.icona(config.base, loop.first ? 'it-chevron-left' : 'it-chevron-right', 'icon-secondary icon-sm') }}</span>{% endif %}
             {% endfor %}
         </div>
         <div class="card-body p-2">
