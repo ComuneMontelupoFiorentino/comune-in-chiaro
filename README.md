@@ -13,7 +13,7 @@ senza scrivere pagine o script.
 ## Requisiti
 
 - PHP 8.1 o superiore, con le estensioni cURL e iconv
-- una cartella in cui PHP possa scrivere, per la copia dei dati
+- una cartella in cui PHP possa scrivere, per la copia dei dati e le statistiche
 - Apache con `.htaccess` attivi. Su altri server bisogna vietare a mano l'accesso
   dal web alla cartella `app/`
 
@@ -27,8 +27,8 @@ Non servono database, Node o operazioni pianificate.
    - `config.example.php` → `config.php`
    - `services.example.json` → `services.json`
 3. Caricare la cartella sul server.
-4. Dare a PHP il permesso di scrivere in `app/cache`, oppure indicare un'altra
-   cartella nella voce `cache` di `config.php` (non raggiungibile dal web).
+4. Dare a PHP il permesso di scrivere in `app/cache` e `app/statistiche`, oppure
+   indicare altre cartelle in `config.php` (non raggiungibili dal web).
 5. Verificare che `app/config/services.json` aperto dal browser dia **errore 403**.
 
 Per provarlo sul proprio PC: `php -S localhost:8000` (ignora `.htaccess`, quindi
@@ -56,16 +56,43 @@ che non sono compresi nelle release. Leggere prima il [CHANGELOG](CHANGELOG.md).
 | `app/Dati.php` | scarica i dataset e li tiene in cache |
 | `app/Calendario.php` | filtri, mese e risultati del calendario |
 | `app/Ricerca.php` | ricerca dei servizi in home |
+| `app/Statistiche.php` | registra le visite |
 | `mappa.js`, `segnala.js` | mappe; copia del codice prima di una segnalazione |
 
 Indirizzi: `?service=<id>`, `?sheet=<id>&obj_id=<codice>`, `?main=about`, `?q=<ricerca>`.
 
 ### Cache dei dati
 
-Ogni dataset si scarica una volta al giorno, alla prima visita dopo l'ora indicata
-in `aggiorna_alle`. Se il portale non risponde si usa la copia precedente e si
-riprova dopo 10 minuti. Per forzare un aggiornamento: impostare un'ora appena
-passata, aprire la pagina, rimettere l'ora di prima.
+I dataset si riscaricano alla prima visita dopo ognuno degli orari indicati in
+`aggiorna_alle`, per esempio `['04:00', '14:00']`. Se il portale dà un errore temporaneo si riprova subito una volta. Se non risponde si usa la copia precedente e si
+riprova dopo 10 minuti. Per forzare un aggiornamento: aggiungere un'ora appena
+passata, aprire la pagina, toglierla.
+
+### Statistiche
+
+Ogni visita è una riga di un file CSV mensile nella cartella `statistiche`, che si
+apre con Excel o LibreOffice: data, ora, pagina, codice dell'oggetto, filtri,
+giorno, ricerca, se la pagina è incorporata, se è un bot, esito HTTP. Con htmx ogni
+filtro scelto è una riga. I testi scritti a mano si registrano solo se danno
+risultati. I file più vecchi di `statistiche_mesi` vengono eliminati.
+
+Non si salvano cookie, browser o IP completi. Con `statistiche_ip` si aggiunge l'IP
+con le ultime parti azzerate (`93.45.0.0`): prima di attivarlo, verificare base
+giuridica e informativa con il responsabile della protezione dei dati.
+
+### Incorporare un servizio in un altro sito
+
+1. In `services.json` aggiungere `"allowEmbed": true` al servizio con calendario.
+2. In `config.php` indicare i siti ammessi in `siti_autorizzati`.
+3. Nella pagina che lo ospita:
+
+```html
+<iframe src="https://www.esempio-ente.it/comune-in-chiaro/?service=cerca-interventi&amp;embed=true"
+        title="Cerca Interventi" style="width: 100%; height: 900px; border: 0"
+        loading="lazy" allow="geolocation"></iframe>
+```
+
+Si vedono filtri, calendario e risultati, senza intestazione e footer.
 
 ## Aggiungere un servizio
 
@@ -82,6 +109,7 @@ più vicina e cambiarla.
 | `title`, `desc` | titolo e frase breve |
 | `link`, `tags`, `new` | card in home: indirizzo, parole chiave, etichetta "New" |
 | `alert` | `{typeAlert, text}`: riquadro in alto (`info`, `success`, `warning`, `danger`) |
+| `allowEmbed` | `true` = si può incorporare in altri siti (solo template `calendario`) |
 | `datasets` | elenco dei dataset |
 
 ### Dataset

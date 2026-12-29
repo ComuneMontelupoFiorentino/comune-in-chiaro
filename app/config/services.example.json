@@ -11,6 +11,7 @@
       "Esempio"
     ],
     "template": "calendario",
+    "allowEmbed": true,
     "alert": {
       "typeAlert": "warning",
       "text": "Messaggio di esempio.",

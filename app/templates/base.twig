@@ -38,6 +38,7 @@
 
      <a class="visually-hidden-focusable skip-link" href="#main-content">Salta al contenuto principale</a>
 
+    {% if not incorporata %}
     <header class="it-header-wrapper" data-bs-target="#main-navigation">
         
         <div class="it-header-slim-wrapper">
@@ -127,9 +128,11 @@
             </div>
         </div>
     </div>
+    {% endif %}
 
     {% block contenuto %}{% endblock %}
 
+    {% if not incorporata %}
     <a href="#" aria-label="Torna su" data-bs-toggle="backtotop" title="Torna su" class="back-to-top" id="example">
         <svg class="icon icon-light" aria-hidden="true" focusable="false"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-arrow-up"></use></svg>
     </a>
@@ -223,6 +226,7 @@
             </div>
         </div>
     </footer>
+    {% endif %}
 
     <!-- Bootstrap Italia JS Bundle -->
     <script src="{{ config.base }}assets/dist/js/bootstrap-italia.bundle.min.js"></script>

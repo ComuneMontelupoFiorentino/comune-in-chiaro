@@ -1,5 +1,14 @@
 # Novità
 
+## 2.0.0-beta.3
+
+- Statistiche di accesso in file CSV mensili: pagina, codice dell'oggetto, filtri, giorno, ricerca, bot. IP facoltativo e sempre mascherato.
+- Incorporamento in altri siti con `embed=true`, per i servizi con `allowEmbed` e solo dai siti in `siti_autorizzati`.
+- `aggiorna_alle` accetta più orari.
+- Se il portale dà un errore temporaneo si riprova subito una volta.
+
+**Passare dalla beta.2:** aggiungere a `config.php` le voci `siti_autorizzati`, `statistiche`, `statistiche_mesi` e `statistiche_ip`, copiandole da `config.example.php`. Senza, le due funzioni restano spente.
+
 ## 2.0.0-beta.2
 
 Il template `calendario` ora va bene per qualunque servizio, non solo per le manutenzioni.
@@ -26,7 +35,8 @@ Le pagine ora arrivano già compilate dal server: i dati li legge PHP, non più 
 ### Rimosso
 - `api/opendata_relay.php`: gli indirizzi dei dataset stanno solo nella configurazione.
 - `OpenData`, `ServiceHead` e gli altri script di caricamento, Turf.
-- Incorporamento in altri siti (`embed=true`), lettore di QR code (`scan=true`) e statistiche di accesso: non sono ancora stati riportati in questa versione.
+- Lettore di QR code (`scan=true`): basta la fotocamera del telefono.
+- Incorporamento e statistiche di accesso, riportati nella 2.0.0-beta.3.
 
 ### Limiti noti
 Risolti nella 2.0.0-beta.2.
