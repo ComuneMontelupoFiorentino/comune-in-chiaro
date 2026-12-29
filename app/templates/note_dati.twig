@@ -43,7 +43,7 @@
                 <div class="link-list-wrapper">
                     <ul class="link-list">
                         {% for ds in pagina.datasets %}
-                        <li class="mb-2"><a href="{{ ds.url }}" class="span-list-costum" target="_blank" rel="noopener">{{ ds.nameDataset }}
+                        <li class="mb-2"><a href="{{ ds.url }}" class="d-inline-block p-0" target="_blank" rel="noopener">{{ ds.nameDataset }}
                             <svg class="icon icon-primary icon-sm" aria-hidden="true"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-external-link"></use></svg></a></li>
                         {% endfor %}
                     </ul>
