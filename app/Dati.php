@@ -85,18 +85,29 @@ final class Dati
     /** Record di un dataset con "key" che hanno quel codice; null = non disponibile. */
     public function righe(array $ds, string $id): ?array
     {
+        $trovate = $this->righePerCodice($ds, [$id]);
+        return $trovate === null ? null : $trovate[$id];
+    }
+
+    /** Come righe(), ma per piu' codici con una sola lettura: codice => record. */
+    public function righePerCodice(array $ds, array $codici): ?array
+    {
         $file = $this->file($ds);
-        $id = self::norm($id);
         if (!is_file($file)) {
             return null;
         }
-        $righe = [];
+        $perChiave = array_fill_keys(array_map(self::norm(...), $codici), []);
         foreach (new SplFileObject($file) as $riga) {
-            if (str_starts_with($riga, "$id\t")) {
-                $righe[] = json_decode(substr($riga, strlen($id) + 1), true);
+            [$chiave, $json] = explode("\t", $riga, 2) + ['', ''];
+            if (isset($perChiave[$chiave])) {
+                $perChiave[$chiave][] = json_decode($json, true);
             }
         }
-        return $righe;
+        $trovate = [];
+        foreach ($codici as $codice) {
+            $trovate[$codice] = $perChiave[self::norm($codice)];
+        }
+        return $trovate;
     }
 
     /** Percorso della copia in cache. */

@@ -106,22 +106,29 @@ if ($pagina['template'] === 'calendario') {
     if ($json === null) {
         mostra($twig, 'messaggio', $nonDisponibile, 503);
     }
-    $record = Calendario::record($json);
-    $scelte = array_map(fn($f) => mb_substr(parametro($f['param']), 0, 100), array_column($pagina['filters'], null, 'field'));
+    $record = Calendario::record($json, $pagina['dateField'] ?? null);
+    $filtri = $pagina['filters'] ?? [];
+    $scelte = array_map(fn($f) => mb_substr(parametro($f['param']), 0, 100), array_column($filtri, null, 'field'));
     $vista = Calendario::prepara($record, $scelte, parametro('mese'), parametro('giorno'));
 
-    // Punti sulla mappa di ogni risultato
-    $punti = $pagina['points'];
-    if ($vista['risultati']) {
+    // Punti sulla mappa: dal dataset "points" se c'e', altrimenti da lat e lon del risultato
+    $punti = $pagina['points'] ?? null;
+    $oggetti = [];
+    if ($punti && $vista['risultati']) {
         $dati->aggiorna([$datasets[$punti['alias']]]);
+        $codici = array_unique(array_map('strval', array_column($vista['risultati'], $punti['field'])));
+        $oggetti = $dati->righePerCodice($datasets[$punti['alias']], $codici) ?? [];
     }
     foreach ($vista['risultati'] as &$r) {
-        $oggetti = $dati->righe($datasets[$punti['alias']], (string) $r[$punti['field']]) ?? [];
-        $r['punti'] = array_values(array_filter($oggetti, fn($o) => $o[$punti['type'][0]] === $r[$punti['type'][1]]));
+        $suoi = $punti ? $oggetti[(string) ($r[$punti['field']] ?? '')] ?? [] : [$r];
+        if (isset($punti['type'])) {
+            $suoi = array_filter($suoi, fn($o) => ($o[$punti['type'][0]] ?? null) === ($r[$punti['type'][1]] ?? null));
+        }
+        $r['punti'] = array_values(array_filter($suoi, fn($o) => is_numeric($o['lat'] ?? null) && is_numeric($o['lon'] ?? null)));
     }
     unset($r);
     mostra($twig, 'calendario', ['pagina' => $pagina, 'scelte' => $scelte, 'vista' => $vista,
-        'filtriAperti' => isset($_SERVER['HTTP_HX_REQUEST']) && array_intersect_key($_GET, array_column($pagina['filters'], null, 'param')) !== [],
+        'filtriAperti' => isset($_SERVER['HTTP_HX_REQUEST']) && array_intersect_key($_GET, array_column($filtri, null, 'param')) !== [],
         'aggiornato' => $json['generated_at'] ?? '']);
 }
 

@@ -98,13 +98,43 @@ più vicina e cambiarla.
 
 | Voce | Note |
 |---|---|
-| `calendar` | alias del dataset principale, nella forma `{"giorni": {"2026-11-05": {"interventi": [...]}}}` |
-| `filters` | `field`, `param` (nome nell'indirizzo), `label`, `all`; con `"search": true` è una casella di testo |
-| `filters[].map` | facoltativo: sceglie il valore da una mappa. `alias`, `field`, `label`, `title` |
-| `card` | cosa mostrare in ogni risultato: `title`, `badge`, `done`, `fields` |
-| `points` | punti sulla mappa del risultato: `alias` di un dataset con `key` e campi `lat`, `lon`, `category`, `name_area`; `field` = campo del risultato da cercare; `type` = i due campi che devono coincidere |
+| `calendar` | alias del dataset principale |
+| `dateField` | campo con la data (`2026-11-05` o `05/11/2026`), se il dataset è un elenco JSON o un GeoJSON. Senza, il dataset deve avere la forma `{"giorni": {"2026-11-05": {"interventi": [...]}}}` |
+| `card` | cosa mostrare in ogni risultato: `title` (obbligatorio); facoltativi `badge`, `done` (valore del badge mostrato in verde) e `fields` (`field`, `label`, `icon`, `date`) |
+| `filters` | facoltativo: `field`, `param` (nome nell'indirizzo), `label`, `all`; con `"search": true` è una casella di testo |
+| `filters[].map` | facoltativo: sceglie il valore da una mappa. `alias`, `field`, `label`, `title`, `popup` (testo del link sulla zona) |
+| `points` | facoltativo: punti sulla mappa del risultato, presi da un altro dataset con `key`, `lat` e `lon`. `alias`; `field` = campo del risultato da cercare; `label` = campi da mostrare; `type` = facoltativo, i due campi che devono coincidere |
+| `legend` | facoltativo: legenda del pallino, di base "Risultati presenti" |
 | `intro` | testo che si apre con il pulsante (i) |
 | `alert.map` | facoltativo: pulsante che apre una mappa. `alias`, `label`, `title` |
+
+Se i risultati hanno già `lat` e `lon`, o sono punti di un GeoJSON, la mappa compare
+senza configurare `points`. Per ogni giorno si mostrano al massimo 100 risultati.
+Se il dataset ha `generated_at`, la pagina mostra "Ultimo aggiornamento".
+
+Bastano poche voci per un servizio completo:
+
+```json
+{
+  "id": "eventi",
+  "type": "service",
+  "template": "calendario",
+  "title": "Eventi",
+  "desc": "Gli eventi del territorio.",
+  "link": "?service=eventi",
+  "calendar": "eventi",
+  "dateField": "data_inizio",
+  "card": { "title": "nome" },
+  "datasets": [
+    {
+      "alias": "eventi",
+      "nameDataset": "Eventi",
+      "url": "https://dati.esempio-ente.it/dataset/eventi",
+      "fetch": "https://dati.esempio-ente.it/dataset/eventi/download/eventi.json"
+    }
+  ]
+}
+```
 
 ### Template `scheda`
 

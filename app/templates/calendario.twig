@@ -1,7 +1,7 @@
 {% extends 'base.twig' %}
 {# Indirizzo della pagina con i filtri scelti piu' i parametri dati #}
 {% set filtri = {service: pagina.id} %}
-{% for f in pagina.filters %}{% if scelte[f.field] %}{% set filtri = filtri|merge({(f.param): scelte[f.field]}) %}{% endif %}{% endfor %}
+{% for f in pagina.filters ?? [] %}{% if scelte[f.field] %}{% set filtri = filtri|merge({(f.param): scelte[f.field]}) %}{% endif %}{% endfor %}
 {% macro icona(base, nome, classi) %}<svg class="icon {{ classi }}" aria-hidden="true"><use href="{{ base }}assets/dist/svg/sprites.svg#{{ nome }}"></use></svg>{% endmacro %}
 
 {% block titolo %}{{ pagina.title }}{% endblock %}
@@ -42,6 +42,7 @@
     {% endif %}
     {% if aggiornato %}<p class="text-muted small mb-3 text-end">Ultimo aggiornamento {{ include('data.twig', {data: aggiornato}) }}</p>{% endif %}
 
+    {% if pagina.filters ?? [] %}
     {# ---------- Filtri ---------- #}
     {% set attivi = filtriAperti %}
     <div class="accordion accordion-background-active"><div class="accordion-item">
@@ -54,7 +55,7 @@
             <form action="{{ config.base }}" method="get" hx-get="{{ config.base }}" hx-trigger="change, submit" hx-push-url="true">
                 <input type="hidden" name="service" value="{{ pagina.id }}">
                 <div class="row pt-5">
-                    {% for f in pagina.filters %}
+                    {% for f in pagina.filters ?? [] %}
                     {% set valori = vista.opzioni[f.field] %}
                     <div class="form-group {{ f.search ?? false ? 'col-12' : 'col-md-6' }}">
                         {% if f.search ?? false %}
@@ -62,7 +63,7 @@
                         <input type="text" class="form-control" id="f-{{ f.param }}" name="{{ f.param }}" value="{{ scelte[f.field] }}" list="lista-{{ f.param }}" autocomplete="off">
                         <datalist id="lista-{{ f.param }}">{% for v in valori %}<option value="{{ v }}"></option>{% endfor %}</datalist>
                         {% if f.map is defined %}
-                        <button type="button" class="btn btn-link p-0 mt-3" data-bs-toggle="modal" data-bs-target="#mappa" data-titolo="{{ f.map.title }}" data-geojson="?{{ {service: pagina.id, geojson: f.map.alias}|url_encode }}" data-campo="{{ f.map.field }}" data-link="?{{ {service: pagina.id}|url_encode }}&amp;{{ f.param }}=">
+                        <button type="button" class="btn btn-link p-0 mt-3" data-bs-toggle="modal" data-bs-target="#mappa" data-titolo="{{ f.map.title }}" data-geojson="?{{ {service: pagina.id, geojson: f.map.alias}|url_encode }}" data-campo="{{ f.map.field }}" data-popup="{{ f.map.popup ?? 'vedi i risultati' }}" data-link="?{{ {service: pagina.id}|url_encode }}&amp;{{ f.param }}=">
                             {{ _self.icona(config.base, 'it-map-marker-circle', 'icon-primary') }} {{ f.map.label }}
                         </button>
                         {% endif %}
@@ -85,6 +86,7 @@
             </form>
         </div></div>
     </div></div>
+    {% endif %}
 
     <p class="{{ vista.totale ? 'text-muted' : 'text-danger' }} small mt-4 mb-1" id="calendario">
         {{ vista.totale == 0 ? 'Nessun risultato presente nel sistema per la ricerca.' : vista.totale == 1 ? '1 elemento presente.' : vista.totale ~ ' elementi presenti.' }}
@@ -118,24 +120,25 @@
                 </tbody>
             </table>
         </div>
-        <p class="d-flex align-items-center text-muted small p-3 mb-0"><span class="calendar-dot dot-planned calendar-dot-legend me-2" aria-hidden="true"></span> Manutenzione presente</p>
+        <p class="d-flex align-items-center text-muted small p-3 mb-0"><span class="calendar-dot dot-planned calendar-dot-legend me-2" aria-hidden="true"></span> {{ pagina.legend ?? 'Risultati presenti' }}</p>
     </div>
 
     {# ---------- Risultati del giorno ---------- #}
     <div id="risultati" class="pt-4">
         {% if vista.giorno %}
-        <h2 class="h5">{{ include('data.twig', {data: vista.giorno}) }}: {{ vista.risultati|length == 1 ? '1 risultato' : vista.risultati|length ~ ' risultati' }}</h2>
+        <h2 class="h5">{{ include('data.twig', {data: vista.giorno}) }}: {{ vista.quanti == 1 ? '1 risultato' : vista.quanti ~ ' risultati' }}</h2>
+        {% if vista.quanti > vista.risultati|length %}<p>Sono mostrati i primi {{ vista.risultati|length }}{{ pagina.filters ?? [] ? ': usa i filtri per restringere la ricerca' }}.</p>{% endif %}
         <div class="row">
             {% for r in vista.risultati %}
             <div class="col-12 col-md-6 p-3 mb-3 border-bottom"><div class="callout callout-highlight note">
                 <h3 class="callout-title callout-title-costum h6 fw-bold">{{ r[pagina.card.title] }}</h3>
-                <span class="badge bg-costum {{ r[pagina.card.badge] == pagina.card.done ? 'bg-success' : 'bg-secondary' }}">{{ r[pagina.card.badge] }}</span>
-                {% for c in pagina.card.fields %}
-                <p class="mb-2">{{ _self.icona(config.base, c.icon, 'icon-sm icon-result-costum') }} <strong>{{ c.label }}:</strong>
-                    <span class="field-data-costum">{{ c.date ?? false ? include('data.twig', {data: r[c.field]}) : r[c.field] }}</span></p>
+                {% if r[pagina.card.badge ?? ''] ?? '' %}<span class="badge bg-costum {{ r[pagina.card.badge] == pagina.card.done ?? '' ? 'bg-success' : 'bg-secondary' }}">{{ r[pagina.card.badge] }}</span>{% endif %}
+                {% for c in pagina.card.fields ?? [] %}
+                <p class="mb-2">{{ _self.icona(config.base, c.icon ?? 'it-info-circle', 'icon-sm icon-result-costum') }} <strong>{{ c.label }}:</strong>
+                    <span class="field-data-costum">{{ c.date ?? false ? include('data.twig', {data: r[c.field] ?? ''}) : r[c.field] ?? 'ND' }}</span></p>
                 {% endfor %}
                 {% if r.punti %}
-                <button type="button" class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#mappa" data-titolo="{{ r[pagina.card.title] }}" data-punti="{{ r.punti|map(p => [p.lat, p.lon, p.category ~ ' — ' ~ p.name_area])|json_encode }}">
+                <button type="button" class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#mappa" data-titolo="{{ r[pagina.card.title] }}" data-punti="{{ r.punti|map(p => [p.lat, p.lon, (pagina.points.label ?? [])|map(c => p[c] ?? '')|filter(v => v)|join(' — ') ?: r[pagina.card.title]])|json_encode }}">
                     {{ _self.icona(config.base, 'it-map-marker', 'icon-primary icon-sm') }} Mappa<span class="visually-hidden"> di {{ r[pagina.card.title] }}</span></button>
                 {% endif %}
             </div></div>
@@ -164,7 +167,7 @@
         <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Chiudi finestra modale">{{ _self.icona(config.base, 'it-close', '') }}</button>
     </div>
     <div class="modal-body">
-        <p id="mappa-aiuto" hidden>Clicca su una zona per vederne gli interventi, oppure <button type="button" class="btn btn-link p-0 align-baseline" id="mappa-posizione">mostra la tua posizione</button>.</p>
+        <p id="mappa-aiuto" hidden>Clicca su una zona per vedere i risultati, oppure <button type="button" class="btn btn-link p-0 align-baseline" id="mappa-posizione">mostra la tua posizione</button>.</p>
         <p id="mappa-stato" role="status" class="small"></p>
         <div id="mappa-attesa" class="progress-spinner progress-spinner-active mb-2" hidden><span class="visually-hidden">Caricamento in corso...</span></div>
         <div id="mappa-area" style="height: 60vh;" data-centro="{{ config.mappa_centro|json_encode }}"></div>
