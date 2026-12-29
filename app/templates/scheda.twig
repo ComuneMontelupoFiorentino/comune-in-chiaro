@@ -87,5 +87,3 @@
 {{ include('note_dati.twig') }}
 {% if config.url_segnalazioni ?? '' %}{{ include('segnala.twig') }}{% endif %}
 {% endblock %}
-
-{% block script %}<script src="segnala.js" defer></script>{% endblock %}

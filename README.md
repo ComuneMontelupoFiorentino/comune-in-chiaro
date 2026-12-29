@@ -84,7 +84,7 @@ invece sovrascritti: vanno rimessi dalla copia.
 | `app/Calendario.php` | filtri, mese e risultati del calendario |
 | `app/Ricerca.php` | ricerca dei servizi in home |
 | `app/Statistiche.php` | registra le visite |
-| `mappa.js`, `segnala.js` | mappe; copia del codice prima di una segnalazione |
+| `mappa.js` | mappe |
 
 Indirizzi: `?service=<id>`, `?sheet=<id>&obj_id=<codice>`, `?main=about`, `?q=<ricerca>`.
 

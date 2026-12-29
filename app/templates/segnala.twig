@@ -1,32 +1,5 @@
-<!-- Modal -->
-<div class="modal fade" tabindex="-1" role="dialog" id="modalSegnalazione" aria-label="Segnala un disservizio">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <svg class="icon" aria-hidden="true" focusable="false"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-info-circle"></use></svg>
-                
-                <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Chiudi finestra modale">
-                    <svg class="icon" aria-hidden="true" focusable="false"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-close"></use></svg>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p>Ricordati di inserire l'ID nel titolo o nei dettagli della segnalazione in modo da favorire l'identificazione</p>
-                <div class="input-group mb-3">
-                    <input type="text" class="form-control" id="idOBJ" value="{{ id }}" aria-label="Codice da copiare" readonly>
-                    <button id="btnCopy" class="btn btn-primary" type="button" aria-label="Copia il codice">
-                        <svg class="icon icon-copy-costum" aria-hidden="true" focusable="false"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-copy"></use></svg>
-                    </button>
-                </div>
-                <p id="esitoCopia" class="small" role="status"></p>
-            </div>
-            <div class="modal-footer modal-footer-shadow">
-    		<button class="btn btn-outline-primary btn-sm" type="button" data-bs-dismiss="modal">Annulla</button>
-    		<button class="btn btn-primary btn-sm" id="continueToSegn" type="button" data-url="{{ config.url_segnalazioni }}" disabled>Continua</button>
-	    </div>
-        </div>
-    </div>
-</div>
-
+{# Il codice della scheda passa al modulo nell'indirizzo: ?obj_id=... #}
+{% set url = config.url_segnalazioni ~ ('?' in config.url_segnalazioni ? '&' : '?') ~ 'obj_id=' ~ id|url_encode %}
 <!-- Segnalazione -->
 <section class="hero-search py-4" aria-label="Problemi">
     <div class="container">
@@ -37,10 +10,10 @@
                         <h2 class="title-medium-2-semi-bold mb-0">Problemi?</h2>
                         <ul class="contact-list p-0">
                             <li>
-                                <button type="button" class="btn btn-link p-0" data-bs-toggle="modal" data-bs-target="#modalSegnalazione">
+                                <a class="btn btn-link p-0" href="{{ url }}">
                                     <svg class="icon" aria-hidden="true" focusable="false"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-map-marker-circle"></use></svg>
                                     <span class="span-custom">Segnala un disservizio</span>
-                                </button>
+                                </a>
                             </li>
                         </ul>
                     </div>
