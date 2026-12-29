@@ -205,7 +205,7 @@ header-block-brand {
 
 #page-main {
   position: relative; /* contesto per l'overlay assoluto */
-  min-height: 60vh;   /* evita che sia troppo basso mentre Ã¨ vuoto */
+  min-height: 60vh;   /* evita che sia troppo basso mentre è vuoto */
 }
 
 .page-loader-overlay {

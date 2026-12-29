@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="robots" content="{{ config.robots ?? 'index,follow' }}">
+    <title>{% block titolo %}{% endblock %} | {{ config.name_service }} | {{ config.ente }}</title>
+    <meta name="description" content="{{ config.name_service }}: {{ config.desc_service }}">
+    <meta name="theme-color" content="black">
+
+    <!-- Favicons -->
+    <link rel="shortcut icon" href="{{ config.base }}assets/dist/favicon/favicon.ico">
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="{{ config.base }}assets/dist/favicon/apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="57x57" href="{{ config.base }}assets/dist/favicon/apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="{{ config.base }}assets/dist/favicon/apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="{{ config.base }}assets/dist/favicon/apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="{{ config.base }}assets/dist/favicon/apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="{{ config.base }}assets/dist/favicon/apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="{{ config.base }}assets/dist/favicon/apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="{{ config.base }}assets/dist/favicon/apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="{{ config.base }}assets/dist/favicon/apple-icon-152x152.png">
+    <!-- Android / Chrome -->
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ config.base }}assets/dist/favicon/android-chrome-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="{{ config.base }}assets/dist/favicon/android-chrome-512x512.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ config.base }}assets/dist/favicon/android-icon-192x192.png">
+    <!-- Standard favicons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ config.base }}assets/dist/favicon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="{{ config.base }}assets/dist/favicon/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ config.base }}assets/dist/favicon/favicon-16x16.png">
+
+    <!-- Classi css -->
+    <link rel="stylesheet" href="{{ config.base }}assets/dist/css/bootstrap-italia.min.css">
+    <link rel="stylesheet" href="{{ config.base }}assets/dist/css/comune-in-chiaro.css?v=10">
+    {% block stile %}{% endblock %}
+</head>
+<body>
+
+     <a class="visually-hidden-focusable skip-link" href="#main-content">Salta al contenuto principale</a>
+
+    <header class="it-header-wrapper" data-bs-target="#main-navigation">
+        
+        <div class="it-header-slim-wrapper">
+            <div class="container">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="it-header-slim-wrapper-content">
+                            <a class="d-none d-md-inline navbar-brand" target="_blank" href="{{ config.site_pa }}" > {{ config.ente }}</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+        <div class="it-nav-wrapper">
+            <div class="it-header-center-wrapper custom-header-small">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="it-header-center-content-wrapper d-flex align-items-center justify-content-center justify-content-lg-between">
+
+                                <button class="navbar-toggler burger-menu d-lg-none" type="button" aria-label="Mostra/Nascondi la navigazione" data-bs-toggle="navbarcollapsible" data-bs-target="#main-navigation">
+                                    <svg class="icon" aria-hidden="true" focusable="false"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-burger"></use></svg>
+                                </button>
+                                
+                                <div class="it-brand-wrapper">
+                                    <a href="{{ config.base }}" class="d-flex align-items-center text-decoration-none" title="{{ config.ente }}">
+                                        <div class="me-2 flex-shrink-0" style="height:64px;">
+                                            <img src="{{ config.base }}assets/dist/logo.png" alt="" class="h-100 img-brand" style="object-fit:contain;">
+                                        </div>
+                                        <div>
+                                            <div class="d-none d-md-block header-block-brand" >
+                                                <div class="it-brand-title">{{ config.name_service }}</div>
+                                                <div class="it-brand-tagline">{{ config.desc_service }}</div>
+                                            </div>
+                                            <div class="d-block d-md-none">
+                                                <div class="it-brand-title" style="font-size: 20px; line-height: 1.1;">
+                                                    {{ config.name_service }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                {% block bottone_ricerca %}{% endblock %}
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </header>
+
+    <div class="it-header-navbar-wrapper theme-dark-mobile">
+        <div class="container-xxl">
+            <div class="row">
+                <div class="col-12">
+                    <nav class="navbar navbar-expand-lg has-megamenu" aria-label="Navigazione principale">
+                        
+                        <div class="navbar-collapsable" id="main-navigation" tabindex="-1">
+                            <div class="close-div">
+                                <button class="btn close-menu" type="button">
+                                    <span class="visually-hidden">Nascondi la navigazione</span>
+                                    <svg class="icon" aria-hidden="true" focusable="false"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-close-big"></use></svg>
+                                </button>
+                            </div>
+                            <div class="menu-wrapper">
+                                <a class="logo-hamburger d-lg-none" href="{{ config.site_pa }}" title="menu">
+                                    <div class="it-brand-text">
+                                        <div class="it-brand-title-custom">{{ config.ente }}</div>
+                                    </div>
+                                </a>
+                                <ul class="navbar-nav">
+                                    <li class="nav-item">
+                                        <a class="nav-link{{ attiva|default == 'home' ? ' active' }}" href="{{ config.base }}" title="Home"{{ attiva|default == 'home' ? ' aria-current="page"'|raw }}><span>Home</span></a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link{{ attiva|default == 'about' ? ' active' }}" href="{{ config.base }}?main=about" title="Cos'è"{{ attiva|default == 'about' ? ' aria-current="page"'|raw }}><span>Cos'è</span></a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% block contenuto %}{% endblock %}
+
+    <a href="#" aria-label="Torna su" data-bs-toggle="backtotop" title="Torna su" class="back-to-top" id="example">
+        <svg class="icon icon-light" aria-hidden="true" focusable="false"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-arrow-up"></use></svg>
+    </a>
+
+    <!-- Footer -->
+    <footer class="it-footer">
+        <div class="it-footer-main">
+            <div class="container">
+            <section>
+                <div class="row clearfix">
+                <div class="col-sm-12">
+                    <div class="it-brand-wrapper">
+                    <a title="{{ config.name_service }}" href="{{ config.base }}">
+                        <svg width="82" height="82" class="icon" aria-hidden="true" focusable="false">       
+                            <image xlink:href="{{ config.base }}assets/dist/logo.png" width="50" height="50"></image>    
+                        </svg>
+                        <div class="it-brand-text">
+                        <h2 class="no_toc">{{ config.name_service }}</h2>
+                        <h3 class="no_toc d-none d-md-block">{{ config.desc_service }}</h3>
+                        </div>
+                    </a>
+                    </div>
+                </div>
+                </div>
+            </section>
+            <section class="py-4 border-white border-top">
+                <div class="row">
+                <div class="col-lg-8 col-md-8 pb-2">
+                    <h3 class="no_toc">Contatti</h3>
+                    {% if config.indirizzo ?? '' %}
+                    <p>
+                    {{ config.indirizzo }} 
+                    </p>
+                    {% endif %}
+                    {% if config.cf_piva ?? '' %}
+                    <p>Codice fiscale / P. IVA: {{ config.cf_piva }}</p>
+                    {% endif %}
+                    {% if config.pec ?? '' %}
+                    <p>PEC: {{ config.pec }}</p>
+                    {% endif %}
+                    {% if config.ufficio ?? '' %}
+                    <div class="link-list-wrapper">
+                    <ul class="footer-list link-list clearfix">
+                        <li>
+                        <a class="list-item" href="{{ config.ufficio_url }}" title="Vai alla pagina: {{ config.ufficio }}">
+                            {{ config.ufficio }}</a>
+                        </li>
+                    </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-lg-4 col-md-4 pb-2">
+                    <div class="pb-2">
+                    <h3 class="no_toc">Progetto</h3>
+                    <ul class="footer-list link-list clearfix">
+                        <li>
+                            <a class="p-2 text-white" href="{{ config.base }}?main=about" title="Cos'è" target="_blank">About</a>
+                        </li>
+                        {% if config.url_github ?? '' %}
+                        <li>
+                            <a class="p-2 text-white" href="{{ config.url_github }}" title="Repository GitHub" target="_blank">GitHub</a>
+                        </li>
+                        {% endif %}
+                        {% if config.url_accessibilita ?? '' %}
+                        <li>
+                            <a class="p-2 text-white" href="{{ config.url_accessibilita }}" title="Dichiarazione accessibilità" target="_blank">Dichiarazione di Accessibilità</a>
+                        </li>
+                        {% endif %}
+                        {% if config.url_accessibilita_segnala ?? '' %}
+                        <li>
+                            <a class="p-2 text-white" href="{{ config.url_accessibilita_segnala }}" title="Segnalazione accessibilità" target="_blank">Segnalazione problemi accessibilità</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                    </div>
+                </div>
+                </div>
+            </section>
+            </div>
+        </div>
+        <div class="it-footer-small-prints clearfix">
+            <div class="container">
+            <ul class="it-footer-small-prints-list list-inline mb-0 d-flex flex-column flex-md-row">
+                <li class="list-inline-item"><a href="{{ config.site_pa }}" title="{{ config.ente }}" target="_blank">© {{ "now"|date("Y") }} {{ config.ente }}</a></li>
+                <li class="list-inline-item"><a href="https://creativecommons.org/licenses/by/4.0/deed.it" title="CC-BY 4.0" target="_blank">Contenuti CC-BY 4.0</a></li>
+                <li class="list-inline-item"><a href="https://interoperable-europe.ec.europa.eu/licence/gnu-affero-general-public-license-v30" title="AGPL-3.0" target="_blank">Codice AGPL-3.0</a></li>
+                {% if config.url_privacy ?? '' %}
+                <li class="list-inline-item"><a href="{{ config.url_privacy }}" title="Privacy Policy GDPR" target="_blank">Privacy Policy</a></li>
+                {% endif %}
+            </ul>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap Italia JS Bundle -->
+    <script src="{{ config.base }}assets/dist/js/bootstrap-italia.bundle.min.js"></script>
+    {% block script %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,69 @@
+{% extends 'base.twig' %}
+{% block titolo %}{{ q ? 'Ricerca: ' ~ q : 'Servizi' }}{% endblock %}
+
+{% block bottone_ricerca %}
+<button class="search-link rounded-icon" type="button" data-bs-toggle="modal" data-bs-target="#search-modal" aria-label="Cerca servizio">
+    <svg class="icon icon-search-home" aria-hidden="true"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-search"></use></svg>
+</button>
+{% endblock %}
+
+{% block contenuto %}
+<main class="py-4" id="main-content">
+    <div class="container">
+        {% if q %}
+        <nav class="breadcrumb-container" aria-label="Percorso di navigazione">
+            <ol class="breadcrumb p-0">
+                <li class="breadcrumb-item"><a href="{{ config.base }}">Home</a><span class="separator" aria-hidden="true">/</span></li>
+                <li class="breadcrumb-item active" aria-current="page">Ricerca</li>
+            </ol>
+        </nav>
+        {% endif %}
+        <h1 class="mb-4">Scopri i servizi</h1>
+        {% if q %}<p>{{ servizi|length == 1 ? "Trovato 1 risultato" : "Trovati " ~ servizi|length ~ " risultati" }} per “{{ q }}”</p>{% endif %}
+
+        <div class="row g-4">
+            {% for s in servizi %}
+            <div class="col-md-6 col-lg-4"><div class="card-wrapper"><div class="card card-costum"><div class="card-body">
+                <div class="categoryicon-top">
+                    <h2 style="text-transform: uppercase; font-size: 1.5rem;">{{ s.title }}</h2>
+                    {% if s.new ?? false %}<span class="badge bg-secondary">New</span>{% endif %}
+                </div>
+                <p class="card-tags text-muted text-muted-costum">{{ s.desc }}</p>
+                <a class="read-more-costum" href="{{ s.link }}" aria-label="Accedi al servizio: {{ s.title }}">
+                    <span class="text">ACCEDI AL SERVIZIO</span>
+                    <svg class="icon" aria-hidden="true"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-arrow-right"></use></svg>
+                </a>
+                <div class="card-tags text-muted tags-costum position-static mt-4">
+                    {% for tag in s.tags ?? [] %}<span class="badge-tag"> #{{ tag }}</span>{% endfor %}
+                </div>
+            </div></div></div></div>
+            {% else %}
+            <div class="col-12"><p class="text-muted">Nessun servizio trovato.</p></div>
+            {% endfor %}
+        </div>
+    </div>
+</main>
+
+<div class="modal it-dialog-scrollable fade" id="search-modal" tabindex="-1" aria-labelledby="titolo-ricerca">
+    <div class="modal-dialog modal-dialog-right">
+        <form class="modal-content" action="{{ config.base }}" method="get" role="search">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="titolo-ricerca">Cerca servizio</h2>
+                <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Chiudi finestra modale">
+                    <svg class="icon" aria-hidden="true"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-close"></use></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group mt-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><svg class="icon" aria-hidden="true"><use href="{{ config.base }}assets/dist/svg/sprites.svg#it-search"></use></svg></span>
+                        <label for="q" class="active">Parola chiave</label>
+                        <input type="text" class="form-control" id="q" name="q" value="{{ q }}" maxlength="100" autocomplete="off">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary btn-sm" type="submit">Cerca</button></div>
+        </form>
+    </div>
+</div>
+{% endblock %}
